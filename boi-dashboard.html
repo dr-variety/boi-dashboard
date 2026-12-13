@@ -665,23 +665,15 @@ function printReport() {
 }
 
 // ========== LAST UPDATED ==========
+function setUpdatedNow() {
+  const now = new Date().toLocaleString('th-TH', {
+    day: 'numeric', month: 'short', year: 'numeric',
+    hour: '2-digit', minute: '2-digit'
+  });
+  document.getElementById('hd-updated').textContent = '⏱ โหลดล่าสุด ' + now + ' น.';
+}
 async function loadLastUpdated() {
-  try {
-    const url = `https://docs.google.com/spreadsheets/d/${FILE_ID}/gviz/tq?tqx=out:json&sheet=PageInsights&range=E1`;
-    const res  = await fetch(url);
-    const text = await res.text();
-    const json   = text.replace(/^[^(]+\(/, '').replace(/\);\s*$/, '');
-    const parsed = JSON.parse(json);
-    const rows = parsed?.table?.rows;
-    if (rows && rows.length > 0 && rows[0].c && rows[0].c[0] && rows[0].c[0].v) {
-      const stamp = String(rows[0].c[0].v);
-      document.getElementById('hd-updated').textContent = '⏱ อัปเดตล่าสุด ' + stamp;
-    } else {
-      document.getElementById('hd-updated').textContent = '';
-    }
-  } catch(e) {
-    document.getElementById('hd-updated').textContent = '';
-  }
+  setUpdatedNow();
 }
 
 // ========== MoM HELPERS ==========
@@ -1125,9 +1117,13 @@ function renderP4() {
     },
     plugins: [{
       id: 'followerLabels',
-      afterDatasetsDraw(chart) {
-        const { ctx, data, scales: { x, y } } = chart;
+      afterDraw(chart) {
+        const { ctx, data, scales: { x, y }, chartArea } = chart;
+        // Reset clip so labels above chart area aren't cut off
         ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, chart.width, chart.height);
+        ctx.clip();
         ctx.font = 'bold 11px sans-serif';
         ctx.fillStyle = '#1a2e6e';
         ctx.textAlign = 'center';
@@ -1135,13 +1131,14 @@ function renderP4() {
           if (v == null) return;
           const xPos = x.getPixelForValue(i);
           const yPos = y.getPixelForValue(v);
-          ctx.fillText(fmtN(v), xPos, yPos - 12);
+          ctx.fillText(fmtN(v), xPos, yPos - 10);
         });
         ctx.restore();
       }
     }],
     options: {
       responsive: true, maintainAspectRatio: false,
+      layout: { padding: { top: 22 } },
       plugins: {
         legend: { display: false },
         tooltip: {
