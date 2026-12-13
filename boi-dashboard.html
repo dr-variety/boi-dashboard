@@ -665,15 +665,26 @@ function printReport() {
 }
 
 // ========== LAST UPDATED ==========
-function setUpdatedNow() {
-  const now = new Date().toLocaleString('th-TH', {
-    day: 'numeric', month: 'short', year: 'numeric',
-    hour: '2-digit', minute: '2-digit'
-  });
-  document.getElementById('hd-updated').textContent = '⏱ โหลดล่าสุด ' + now + ' น.';
-}
 async function loadLastUpdated() {
-  setUpdatedNow();
+  const el = document.getElementById('hd-updated');
+  try {
+    const url = `https://docs.google.com/spreadsheets/d/${FILE_ID}/gviz/tq?tqx=out:json&sheet=%E0%B9%82%E0%B8%9E%E0%B8%AA%E0%B8%95%E0%B9%8C%20DV&range=I1`;
+    const res  = await fetch(url);
+    const text = await res.text();
+    const json   = text.replace(/^[^(]+\(/, '').replace(/\);\s*$/, '');
+    const parsed = JSON.parse(json);
+    const rows = parsed?.table?.rows;
+    if (rows && rows.length > 0 && rows[0].c && rows[0].c[0] && rows[0].c[0].v) {
+      el.textContent = '⏱ อัปเดตข้อมูล ' + String(rows[0].c[0].v);
+    } else {
+      // fallback: show load time
+      const now = new Date().toLocaleString('th-TH', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+      el.textContent = '⏱ โหลดล่าสุด ' + now + ' น.';
+    }
+  } catch(e) {
+    const now = new Date().toLocaleString('th-TH', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+    el.textContent = '⏱ โหลดล่าสุด ' + now + ' น.';
+  }
 }
 
 // ========== MoM HELPERS ==========
