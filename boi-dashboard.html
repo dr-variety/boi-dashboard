@@ -390,13 +390,13 @@ tr:last-child td { border-bottom: none; }
       <div class="sc-group sc-group-page">
         <div class="sc-group-header">
           <span class="gh-badge">PAGE</span>
-          ยอดรวมทั้งเพจ · ดึงจาก Facebook Page Insights รายเดือน
+          ยอดรวมทุกโพสต์บนเพจ · ดึงจาก Facebook Export
         </div>
         <div class="sc2">
           <div class="sc">
-            <div class="sc-lbl">👁 REACH</div>
+            <div class="sc-lbl">👁 VIEWERS (Reach)</div>
             <div class="sc-val" id="p1-pr">—</div>
-            <div class="sc-meta gr" id="p1-prm">ยอดรวมทั้งเพจ</div>
+            <div class="sc-meta gr" id="p1-prm">ยอดรวมทุกโพสต์</div>
           </div>
           <div class="sc">
             <div class="sc-lbl">👍 ENGAGEMENT</div>
@@ -588,16 +588,54 @@ tr:last-child td { border-bottom: none; }
 
       <!-- Sub-tabs -->
       <div class="sub-tabs">
-        <button class="sub-tab active" id="stab-0" onclick="switchSubTab(0)">📊 FB ทั้งเพจ</button>
+        <button class="sub-tab active" id="stab-0" onclick="switchSubTab(0)">📊 FB ทุกโพสต์บนเพจ</button>
         <button class="sub-tab"        id="stab-1" onclick="switchSubTab(1)">📋 โพสต์ Dr.Variety</button>
       </div>
 
       <!-- SUB-PAGE A: FB Insights (all page posts) -->
       <div class="sub-page active" id="spage-0">
+        <!-- Scorecard ยอดรวม FB -->
+        <div class="sc-group sc-group-page" style="margin-bottom:12px">
+          <div class="sc-group-header">
+            <span class="gh-badge">PAGE</span>
+            ยอดรวมทุกโพสต์บนเพจ · ดึงจาก Facebook Export
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:9px">
+            <div class="sc">
+              <div class="sc-lbl">👁 VIEWERS (Reach)</div>
+              <div class="sc-val" id="fb-sv-viewers">—</div>
+              <div class="sc-meta gr" id="fb-sv-viewers-m">ยอดรวม</div>
+            </div>
+            <div class="sc">
+              <div class="sc-lbl">👍 ENGAGEMENT</div>
+              <div class="sc-val" id="fb-sv-eng">—</div>
+              <div class="sc-meta gr">Reactions + Comments + Shares</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px">
+            <div class="sc">
+              <div class="sc-lbl">❤️ LIKES</div>
+              <div class="sc-val" id="fb-sv-likes">—</div>
+            </div>
+            <div class="sc">
+              <div class="sc-lbl">💬 COMMENTS</div>
+              <div class="sc-val" id="fb-sv-cmt">—</div>
+            </div>
+            <div class="sc">
+              <div class="sc-lbl">🔗 SHARES</div>
+              <div class="sc-val" id="fb-sv-shares">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ตารางโพสต์ -->
         <div class="card">
-          <div class="f-title">รายโพสต์ทั้งเพจ · ดึงจาก Facebook Export</div>
+          <div class="f-title">รายโพสต์ · FB ทุกโพสต์บนเพจ</div>
           <div style="font-size:11px;color:#94a3b8;margin-bottom:10px">
             วางข้อมูล CSV จาก Facebook ลงใน Google Sheet แท็บ <strong>FB Insights</strong> แถว 2 เป็นต้นไป → Dashboard จะอัปเดตอัตโนมัติ
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
+            <div class="pills" id="pills-fb"></div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
             <input class="p5-search" type="text" id="fb-search" placeholder="🔍 ค้นหาชื่อโพสต์..." oninput="filterFB()" style="margin-left:0">
@@ -610,7 +648,7 @@ tr:last-child td { border-bottom: none; }
                 <th>ชื่อโพสต์</th>
                 <th style="min-width:70px">ประเภท</th>
                 <th style="text-align:right;min-width:70px">วันที่</th>
-                <th style="text-align:right">Viewers</th>
+                <th style="text-align:right">Viewers (Reach)</th>
                 <th style="text-align:right">Engagement</th>
                 <th style="text-align:right">Likes</th>
                 <th style="text-align:right">Comments</th>
@@ -1386,10 +1424,75 @@ function switchSubTab(idx) {
 }
 
 // ========== FB INSIGHTS TABLE ==========
+let fbMonthFilter = -1; // -1 = ทั้งหมด
+
+function getFBMonth(r) {
+  // publishTime format: "Dec 7, 2026, 8:25 AM" or similar
+  if (!r.publishTime) return null;
+  try {
+    const d = new Date(r.publishTime);
+    if (isNaN(d)) return null;
+    return { year: d.getFullYear(), month: d.getMonth() }; // month 0-indexed
+  } catch(e) { return null; }
+}
+
+function matchFBMonth(r, monthsIdx) {
+  // MONTHS array: index 0 = ธ.ค. 2569 (Dec 2026), 1 = ม.ค. 2570 (Jan 2027), ...
+  const thaiYearOffset = 543;
+  const baseYear = 2026; // ธ.ค. 2569 = Dec 2026 CE
+  const monthMap = [11,0,1,2,3,4,5,6,7,8,9,10]; // Dec=11,Jan=0,...Nov=10
+  const targetCEMonth = monthMap[monthsIdx];
+  const targetCEYear  = monthsIdx === 0 ? baseYear : baseYear + 1;
+  const m = getFBMonth(r);
+  if (!m) return false;
+  return m.month === targetCEMonth && m.year === targetCEYear;
+}
+
+function buildPillsFB() {
+  const c = document.getElementById('pills-fb');
+  if (!c) return;
+  c.innerHTML = '';
+  const all = document.createElement('button');
+  all.className = 'pill' + (fbMonthFilter === -1 ? ' active' : '');
+  all.innerHTML = `<span class="pill-num">ทั้งหมด</span>ทั้งปี`;
+  all.onclick = () => { fbMonthFilter = -1; buildPillsFB(); filterFB(); };
+  c.appendChild(all);
+  MONTHS.forEach((m, i) => {
+    const count = fbInsData.filter(r => matchFBMonth(r, i)).length;
+    if (count === 0 && fbMonthFilter !== i) return; // ซ่อนเดือนที่ไม่มีข้อมูล
+    const btn = document.createElement('button');
+    btn.className = 'pill' + (i === fbMonthFilter ? ' active' : '');
+    btn.innerHTML = `<span class="pill-num">เดือนที่ ${i+1} · ${count} โพสต์</span>${m.s}`;
+    btn.onclick = () => { fbMonthFilter = i; buildPillsFB(); filterFB(); };
+    c.appendChild(btn);
+  });
+}
+
+function updateFBScorecard(rows) {
+  const totalV = rows.reduce((s,r)=>s+r.viewers,   0);
+  const totalE = rows.reduce((s,r)=>s+r.engagement,0);
+  const totalL = rows.reduce((s,r)=>s+r.reactions, 0);
+  const totalC = rows.reduce((s,r)=>s+r.comments,  0);
+  const totalS = rows.reduce((s,r)=>s+r.shares,    0);
+  const set = (id, v) => { const el=document.getElementById(id); if(el) el.textContent=v; };
+  set('fb-sv-viewers',  rows.length ? fmt(totalV) : '—');
+  set('fb-sv-viewers-m',rows.length ? `${rows.length} โพสต์` : 'ยังไม่มีข้อมูล');
+  set('fb-sv-eng',    rows.length ? fmt(totalE) : '—');
+  set('fb-sv-likes',  rows.length ? fmt(totalL) : '—');
+  set('fb-sv-cmt',    rows.length ? fmt(totalC) : '—');
+  set('fb-sv-shares', rows.length ? fmt(totalS) : '—');
+}
+
 function filterFB() {
-  const q    = (document.getElementById('fb-search')||{}).value || '';
-  const rows = q ? fbInsData.filter(r => r.title.toLowerCase().includes(q.toLowerCase())) : fbInsData;
-  document.getElementById('fb-count').textContent = `แสดง ${rows.length} โพสต์`;
+  buildPillsFB();
+  let rows = fbMonthFilter === -1
+    ? fbInsData
+    : fbInsData.filter(r => matchFBMonth(r, fbMonthFilter));
+  const q = (document.getElementById('fb-search')||{}).value || '';
+  if (q) rows = rows.filter(r => r.title.toLowerCase().includes(q.toLowerCase()));
+  updateFBScorecard(rows);
+  const countEl = document.getElementById('fb-count');
+  if (countEl) countEl.textContent = `แสดง ${rows.length} โพสต์`;
   const tb = document.getElementById('fb-tb');
   if (!tb) return;
   if (rows.length === 0) {
@@ -1401,7 +1504,7 @@ function filterFB() {
     const badge = isVideo(r)
       ? `<span class="type-badge type-vdo">🎬 Video</span>`
       : `<span class="type-badge type-post">📝 ${r.postType||'Post'}</span>`;
-    const dateStr = r.publishTime ? r.publishTime.split(' ')[0] : '—';
+    const dateStr = r.publishTime ? r.publishTime.split(',')[0] : '—';
     const title = r.permalink
       ? `<a href="${r.permalink}" target="_blank" rel="noopener" class="post-link">🔗 ${r.title}</a>`
       : r.title;
