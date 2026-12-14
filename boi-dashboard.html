@@ -1033,7 +1033,7 @@ function renderP1() {
 function buildPills() {
   const c = document.getElementById('pills');
   c.innerHTML = '';
-  c.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:7px;';
+  c.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:7px;width:100%;';
   MONTHS.forEach((m,i) => {
     const btn = document.createElement('button');
     btn.className = 'pill' + (i === selIdx ? ' active' : '');
@@ -1190,6 +1190,7 @@ let selIdxP3 = -1; // -1 = ทั้งปี
 function buildPillsP3() {
   const c = document.getElementById('pills-p3');
   c.innerHTML = '';
+  c.style.display = 'block';
   // ปุ่ม "ทั้งปี" เต็มแถว
   const all = document.createElement('button');
   all.className = 'pill' + (selIdxP3 === -1 ? ' active' : '');
