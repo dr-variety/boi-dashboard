@@ -318,6 +318,20 @@ tr:last-child td { border-bottom: none; }
 .type-vdo  { background: #ede9fe; color: #7c3aed; }
 .type-post { background: #e0f2fe; color: #0369a1; }
 
+/* ===== SUB-TABS ===== */
+.sub-tabs {
+  display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap;
+}
+.sub-tab {
+  padding: 9px 18px; border-radius: 12px; font-size: 13px; font-weight: 700;
+  border: 2px solid #e2e8f0; background: white; color: #94a3b8;
+  cursor: pointer; font-family: inherit; transition: all 0.18s;
+}
+.sub-tab.active { background: #1a2e6e; color: white; border-color: #1a2e6e; }
+.sub-tab:hover:not(.active) { border-color: #1a2e6e; color: #1a2e6e; }
+.sub-page { display: none; }
+.sub-page.active { display: block; }
+
 /* ===== ALL POSTS TABLE ===== */
 #p5-filter { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .p5-search {
@@ -567,37 +581,78 @@ tr:last-child td { border-bottom: none; }
     </div>
   </div>
 
-  <!-- PAGE 5: รายโพสต์ทั้งหมด -->
+  <!-- PAGE 5: รายโพสต์ -->
   <div class="page" id="page-4">
     <div class="loading" id="p5-spin"><div class="spin"></div><span>กำลังโหลด...</span></div>
     <div id="p5-body" style="display:none">
-      <div class="card">
-        <div class="f-title">รายโพสต์ทั้งหมด · โพสต์ DV</div>
-        <div id="p5-filter">
-          <div class="pills" id="pills-p5"></div>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
-          <span style="font-size:12px;color:#94a3b8;font-weight:700">ประเภท:</span>
-          <button class="pill active" id="p5-type-all"  onclick="setP5Type('all')"><span class="pill-num">ทั้งหมด</span>ทุกประเภท</button>
-          <button class="pill"        id="p5-type-vdo"  onclick="setP5Type('vdo')"><span class="pill-num">ประเภท</span>🎬 VDO</button>
-          <button class="pill"        id="p5-type-post" onclick="setP5Type('post')"><span class="pill-num">ประเภท</span>📝 โพสต์</button>
-          <input class="p5-search" type="text" id="p5-search" placeholder="🔍 ค้นหาชื่อโพสต์..." oninput="filterP5()" style="margin-left:4px">
-        </div>
-        <div style="font-size:12px;color:#94a3b8;margin-bottom:8px" id="p5-count"></div>
-        <div class="tb-wrap">
-          <table>
-            <thead><tr>
-              <th class="ti">#</th>
-              <th>ชื่อโพสต์</th>
-              <th style="min-width:70px">ประเภท</th>
-              <th style="text-align:right;min-width:50px">เดือน</th>
-              <th style="text-align:right">Reach</th>
-              <th style="text-align:right">Engagement</th>
-            </tr></thead>
-            <tbody id="p5-tb"></tbody>
-          </table>
+
+      <!-- Sub-tabs -->
+      <div class="sub-tabs">
+        <button class="sub-tab active" id="stab-0" onclick="switchSubTab(0)">📊 FB ทั้งเพจ</button>
+        <button class="sub-tab"        id="stab-1" onclick="switchSubTab(1)">📋 โพสต์ Dr.Variety</button>
+      </div>
+
+      <!-- SUB-PAGE A: FB Insights (all page posts) -->
+      <div class="sub-page active" id="spage-0">
+        <div class="card">
+          <div class="f-title">รายโพสต์ทั้งเพจ · ดึงจาก Facebook Export</div>
+          <div style="font-size:11px;color:#94a3b8;margin-bottom:10px">
+            วางข้อมูล CSV จาก Facebook ลงใน Google Sheet แท็บ <strong>FB Insights</strong> แถว 2 เป็นต้นไป → Dashboard จะอัปเดตอัตโนมัติ
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
+            <input class="p5-search" type="text" id="fb-search" placeholder="🔍 ค้นหาชื่อโพสต์..." oninput="filterFB()" style="margin-left:0">
+          </div>
+          <div style="font-size:12px;color:#94a3b8;margin-bottom:8px" id="fb-count"></div>
+          <div class="tb-wrap">
+            <table>
+              <thead><tr>
+                <th class="ti">#</th>
+                <th>ชื่อโพสต์</th>
+                <th style="min-width:70px">ประเภท</th>
+                <th style="text-align:right;min-width:70px">วันที่</th>
+                <th style="text-align:right">Viewers</th>
+                <th style="text-align:right">Engagement</th>
+                <th style="text-align:right">Likes</th>
+                <th style="text-align:right">Comments</th>
+                <th style="text-align:right">Shares</th>
+              </tr></thead>
+              <tbody id="fb-tb"></tbody>
+            </table>
+          </div>
         </div>
       </div>
+
+      <!-- SUB-PAGE B: โพสต์ DV -->
+      <div class="sub-page" id="spage-1">
+        <div class="card">
+          <div class="f-title">โพสต์ Dr.Variety · ดึงจาก Sheet โพสต์ DV</div>
+          <div id="p5-filter">
+            <div class="pills" id="pills-p5"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
+            <span style="font-size:12px;color:#94a3b8;font-weight:700">ประเภท:</span>
+            <button class="pill active" id="p5-type-all"  onclick="setP5Type('all')"><span class="pill-num">ทั้งหมด</span>ทุกประเภท</button>
+            <button class="pill"        id="p5-type-vdo"  onclick="setP5Type('vdo')"><span class="pill-num">ประเภท</span>🎬 VDO</button>
+            <button class="pill"        id="p5-type-post" onclick="setP5Type('post')"><span class="pill-num">ประเภท</span>📝 โพสต์</button>
+            <input class="p5-search" type="text" id="p5-search" placeholder="🔍 ค้นหาชื่อโพสต์..." oninput="filterP5()" style="margin-left:4px">
+          </div>
+          <div style="font-size:12px;color:#94a3b8;margin-bottom:8px" id="p5-count"></div>
+          <div class="tb-wrap">
+            <table>
+              <thead><tr>
+                <th class="ti">#</th>
+                <th>ชื่อโพสต์</th>
+                <th style="min-width:70px">ประเภท</th>
+                <th style="text-align:right;min-width:50px">เดือน</th>
+                <th style="text-align:right">Reach</th>
+                <th style="text-align:right">Engagement</th>
+              </tr></thead>
+              <tbody id="p5-tb"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
 
@@ -628,8 +683,10 @@ const MONTHS = [
 ];
 
 let allData   = [];
+let fbInsData = [];
 let selIdx    = 0;
 let curTab    = 0;
+let curSubTab = 0;
 let chartP1   = null, chartP2 = null;
 
 // ========== UTILS ==========
@@ -863,14 +920,14 @@ function renderP1() {
   document.getElementById('p1-cnt').textContent  = allData.length;
   document.getElementById('p1-cntm').textContent = nM > 0 ? `ใน ${nM} เดือน` : 'ชิ้นงาน';
 
-  // Page Insights totals
-  const totalPR = pageInsData.reduce((s,r)=>s+r.pageReach,  0);
-  const totalPE = pageInsData.reduce((s,r)=>s+r.pageEngage, 0);
-  const hasPIns = pageInsData.length > 0;
-  document.getElementById('p1-pr').textContent  = hasPIns ? fmt(totalPR) : '—';
-  document.getElementById('p1-prm').textContent = hasPIns ? `${pageInsData.length} เดือน` : 'ยังไม่มีข้อมูล';
-  document.getElementById('p1-pe').textContent  = hasPIns ? fmt(totalPE) : '—';
-  document.getElementById('p1-pem').textContent = hasPIns ? `${pageInsData.length} เดือน` : 'ยังไม่มีข้อมูล';
+  // Page totals — ดึงจาก FB Insights (CSV จาก Facebook)
+  const totalPR  = fbInsData.reduce((s,r)=>s+r.viewers,    0);
+  const totalPE  = fbInsData.reduce((s,r)=>s+r.engagement, 0);
+  const hasFBIns = fbInsData.length > 0;
+  document.getElementById('p1-pr').textContent  = hasFBIns ? fmt(totalPR) : '—';
+  document.getElementById('p1-prm').textContent = hasFBIns ? `${fbInsData.length} โพสต์ · จาก FB Export` : 'วาง CSV ใน Sheet "FB Insights"';
+  document.getElementById('p1-pe').textContent  = hasFBIns ? fmt(totalPE) : '—';
+  document.getElementById('p1-pem').textContent = hasFBIns ? `Reactions + Comments + Shares` : 'วาง CSV ใน Sheet "FB Insights"';
 
   // === Insight card P1 ===
   const insEl = document.getElementById('p1-insight');
@@ -1288,6 +1345,80 @@ function renderP4() {
   }).join('');
 }
 
+// ========== LOAD FB INSIGHTS ==========
+async function loadFBInsights() {
+  try {
+    const url = `https://docs.google.com/spreadsheets/d/${FILE_ID}/gviz/tq?tqx=out:json&sheet=FB%20Insights`;
+    const res  = await fetch(url);
+    const text = await res.text();
+    const json   = text.replace(/^[^(]+\(/, '').replace(/\);\s*$/, '');
+    const parsed = JSON.parse(json);
+    if (!parsed.table || !parsed.table.rows) return [];
+    const val = (row, i) => { const c = row.c||[]; return (c[i]&&c[i].v!=null)?c[i].v:null; };
+    const valF = (row, i) => { const c = row.c||[]; return (c[i]&&c[i].f!=null)?c[i].f:(c[i]&&c[i].v!=null?String(c[i].v):null); };
+    // Columns: 3=Title, 6=Publish time, 8=Permalink, 11=Post type,
+    //          17=Views, 18=Viewers(Reach), 19=Reactions+Comments+Shares,
+    //          20=Reactions, 21=Comments, 22=Shares
+    return parsed.table.rows.map(row => ({
+      title:      String(val(row,3)  || '—'),
+      publishTime:valF(row,6)        || '',
+      permalink:  String(val(row,8)  || ''),
+      postType:   String(val(row,11) || ''),
+      views:      Number(val(row,17))||0,
+      viewers:    Number(val(row,18))||0,
+      engagement: Number(val(row,19))||0,
+      reactions:  Number(val(row,20))||0,
+      comments:   Number(val(row,21))||0,
+      shares:     Number(val(row,22))||0,
+    })).filter(r => r.viewers > 0 || r.engagement > 0);
+  } catch(e) { console.error('loadFBInsights:',e); return []; }
+}
+
+// ========== SUB-TAB SWITCH ==========
+function switchSubTab(idx) {
+  curSubTab = idx;
+  [0,1].forEach(i => {
+    document.getElementById('stab-'  + i).classList.toggle('active', i === idx);
+    document.getElementById('spage-' + i).classList.toggle('active', i === idx);
+  });
+  if (idx === 0) filterFB();
+  if (idx === 1) filterP5();
+}
+
+// ========== FB INSIGHTS TABLE ==========
+function filterFB() {
+  const q    = (document.getElementById('fb-search')||{}).value || '';
+  const rows = q ? fbInsData.filter(r => r.title.toLowerCase().includes(q.toLowerCase())) : fbInsData;
+  document.getElementById('fb-count').textContent = `แสดง ${rows.length} โพสต์`;
+  const tb = document.getElementById('fb-tb');
+  if (!tb) return;
+  if (rows.length === 0) {
+    tb.innerHTML = `<tr><td colspan="9" class="nd">ยังไม่มีข้อมูล<br><small>วาง CSV จาก Facebook ลงใน Google Sheet แท็บ "FB Insights" แถว 2 เป็นต้นไป</small></td></tr>`;
+    return;
+  }
+  const isVideo = r => (r.postType||'').toLowerCase().includes('video');
+  tb.innerHTML = rows.map((r, i) => {
+    const badge = isVideo(r)
+      ? `<span class="type-badge type-vdo">🎬 Video</span>`
+      : `<span class="type-badge type-post">📝 ${r.postType||'Post'}</span>`;
+    const dateStr = r.publishTime ? r.publishTime.split(' ')[0] : '—';
+    const title = r.permalink
+      ? `<a href="${r.permalink}" target="_blank" rel="noopener" class="post-link">🔗 ${r.title}</a>`
+      : r.title;
+    return `<tr>
+      <td class="ti">${i+1}</td>
+      <td>${title}</td>
+      <td>${badge}</td>
+      <td style="text-align:right;font-size:11px;color:#94a3b8;white-space:nowrap">${dateStr}</td>
+      <td class="tn">${fmtN(r.viewers)}</td>
+      <td class="tn">${fmtN(r.engagement)}</td>
+      <td class="tn" style="color:#64748b">${fmtN(r.reactions)}</td>
+      <td class="tn" style="color:#64748b">${fmtN(r.comments)}</td>
+      <td class="tn" style="color:#64748b">${fmtN(r.shares)}</td>
+    </tr>`;
+  }).join('');
+}
+
 function matchMPI(rowMonth, m) {
   if (!rowMonth) return false;
   const r = rowMonth.trim().toLowerCase();
@@ -1370,15 +1501,17 @@ function filterP5() {
 function renderP5() {
   document.getElementById('p5-spin').style.display = 'none';
   document.getElementById('p5-body').style.display = 'block';
-  // count VDO vs post for badge labels
+  // count VDO vs post
   const vdoCount  = allData.filter(r => isVdo(r)).length;
   const postCount = allData.filter(r => !isVdo(r)).length;
   const vBtn  = document.getElementById('p5-type-vdo');
   const pBtn  = document.getElementById('p5-type-post');
-  if (vBtn)  vBtn.innerHTML  = `<span class="pill-num">ประเภท</span>🎬 VDO (${vdoCount})`;
-  if (pBtn)  pBtn.innerHTML  = `<span class="pill-num">ประเภท</span>📝 โพสต์ (${postCount})`;
+  if (vBtn) vBtn.innerHTML = `<span class="pill-num">ประเภท</span>🎬 VDO (${vdoCount})`;
+  if (pBtn) pBtn.innerHTML = `<span class="pill-num">ประเภท</span>📝 โพสต์ (${postCount})`;
   buildPillsP5();
-  filterP5();
+  // show active sub-tab
+  if (curSubTab === 0) filterFB();
+  else filterP5();
 }
 
 // ========== EXPORT PPTX ==========
@@ -1603,7 +1736,7 @@ async function exportPPTX() {
 // ========== INIT ==========
 async function init() {
   await Promise.all([loadLastUpdated()]);
-  [allData, pageInsData] = await Promise.all([loadData(), loadPageInsights()]);
+  [allData, pageInsData, fbInsData] = await Promise.all([loadData(), loadPageInsights(), loadFBInsights()]);
   renderP1();
   if (curTab === 1) renderP2();
   if (curTab === 2) renderP3();
