@@ -634,8 +634,8 @@ tr:last-child td { border-bottom: none; }
           <div style="font-size:11px;color:#94a3b8;margin-bottom:10px">
             วางข้อมูล CSV จาก Facebook ลงใน Google Sheet แท็บ <strong>FB Insights</strong> แถว 2 เป็นต้นไป → Dashboard จะอัปเดตอัตโนมัติ
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
-            <div class="pills" id="pills-fb"></div>
+          <div style="margin-bottom:10px">
+            <div id="pills-fb"></div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
             <input class="p5-search" type="text" id="fb-search" placeholder="🔍 ค้นหาชื่อโพสต์..." oninput="filterFB()" style="margin-left:0">
@@ -663,9 +663,9 @@ tr:last-child td { border-bottom: none; }
       <!-- SUB-PAGE B: โพสต์ DV -->
       <div class="sub-page" id="spage-1">
         <div class="card">
-          <div class="f-title">โพสต์ Dr.Variety · ดึงจาก Sheet โพสต์ DV</div>
+          <div class="f-title">โพสต์ Dr.Variety</div>
           <div id="p5-filter">
-            <div class="pills" id="pills-p5"></div>
+            <div id="pills-p5"></div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
             <span style="font-size:12px;color:#94a3b8;font-weight:700">ประเภท:</span>
@@ -1453,20 +1453,26 @@ function buildPillsFB() {
   const c = document.getElementById('pills-fb');
   if (!c) return;
   c.innerHTML = '';
+  // ปุ่ม "ทั้งปี" เต็มแถว
   const all = document.createElement('button');
   all.className = 'pill' + (fbMonthFilter === -1 ? ' active' : '');
-  all.innerHTML = `<span class="pill-num">ทั้งหมด</span>ทั้งปี`;
+  all.style.cssText = 'width:100%;margin-bottom:7px;';
+  all.innerHTML = `<span class="pill-num">ทั้งหมด ทั้งปี</span>ดูทุกเดือน`;
   all.onclick = () => { fbMonthFilter = -1; buildPillsFB(); filterFB(); };
   c.appendChild(all);
+  // Grid 4 คอลัมน์
+  const grid = document.createElement('div');
+  grid.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:7px;';
   MONTHS.forEach((m, i) => {
     const count = fbInsData.filter(r => matchFBMonth(r, i)).length;
     const btn = document.createElement('button');
     btn.className = 'pill' + (i === fbMonthFilter ? ' active' : '');
     btn.style.opacity = count === 0 ? '0.45' : '1';
-    btn.innerHTML = `<span class="pill-num">เดือนที่ ${i+1}${count > 0 ? ' · ' + count + ' โพสต์' : ''}</span>${m.s}`;
+    btn.innerHTML = `<span class="pill-num">เดือนที่ ${i+1}</span>${m.s}`;
     btn.onclick = () => { fbMonthFilter = i; buildPillsFB(); filterFB(); };
-    c.appendChild(btn);
+    grid.appendChild(btn);
   });
+  c.appendChild(grid);
 }
 
 function updateFBScorecard(rows) {
@@ -1538,18 +1544,26 @@ function buildPillsP5() {
   const c = document.getElementById('pills-p5');
   if (!c) return;
   c.innerHTML = '';
+  // ปุ่ม "ทั้งปี" เต็มแถว
   const all = document.createElement('button');
   all.className = 'pill' + (p5FilterIdx === -1 ? ' active' : '');
-  all.innerHTML = `<span class="pill-num">ทั้งหมด</span>ทั้งปี`;
+  all.style.cssText = 'width:100%;margin-bottom:7px;';
+  all.innerHTML = `<span class="pill-num">ทั้งหมด ทั้งปี</span>ดูทุกเดือน`;
   all.onclick = () => { p5FilterIdx = -1; buildPillsP5(); filterP5(); };
   c.appendChild(all);
+  // Grid 4 คอลัมน์
+  const grid = document.createElement('div');
+  grid.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:7px;';
   MONTHS.forEach((m, i) => {
+    const count = allData.filter(r => matchM(r.month, MONTHS[i])).length;
     const btn = document.createElement('button');
     btn.className = 'pill' + (i === p5FilterIdx ? ' active' : '');
+    btn.style.opacity = count === 0 ? '0.45' : '1';
     btn.innerHTML = `<span class="pill-num">เดือนที่ ${i+1}</span>${m.s}`;
     btn.onclick = () => { p5FilterIdx = i; buildPillsP5(); filterP5(); };
-    c.appendChild(btn);
+    grid.appendChild(btn);
   });
+  c.appendChild(grid);
 }
 
 function setP5Type(t) {
