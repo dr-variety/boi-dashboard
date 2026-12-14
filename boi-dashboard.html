@@ -1338,12 +1338,13 @@ function renderP4() {
             label: ctx => {
               const v   = ctx.parsed.y;
               const idx = ctx.dataIndex;
-              const prev = idx > 0 ? vals[idx-1] : null;
-              const delta = prev !== null ? (v - prev) : null;
-              const deltaStr = delta !== null
-                ? (delta >= 0 ? ` (+${fmtN(delta)} คน)` : ` (${fmtN(delta)} คน)`)
+              const prev = idx > 0 ? vals[idx-1] : FOLLOWER_BASELINE;
+              const delta = v - prev;
+              const deltaStr = delta >= 0 ? ` (+${fmtN(delta)} คน)` : ` (${fmtN(delta)} คน)`;
+              const baseStr = idx === 0
+                ? ` (จาก baseline ${fmtN(FOLLOWER_BASELINE)} คน)`
                 : '';
-              return `👥 ${fmtN(v)} คน${deltaStr}`;
+              return `👥 ${fmtN(v)} คน${deltaStr}${baseStr}`;
             }
           },
           backgroundColor: '#1a2e6e',
@@ -1459,10 +1460,10 @@ function buildPillsFB() {
   c.appendChild(all);
   MONTHS.forEach((m, i) => {
     const count = fbInsData.filter(r => matchFBMonth(r, i)).length;
-    if (count === 0 && fbMonthFilter !== i) return; // ซ่อนเดือนที่ไม่มีข้อมูล
     const btn = document.createElement('button');
     btn.className = 'pill' + (i === fbMonthFilter ? ' active' : '');
-    btn.innerHTML = `<span class="pill-num">เดือนที่ ${i+1} · ${count} โพสต์</span>${m.s}`;
+    btn.style.opacity = count === 0 ? '0.45' : '1';
+    btn.innerHTML = `<span class="pill-num">เดือนที่ ${i+1}${count > 0 ? ' · ' + count + ' โพสต์' : ''}</span>${m.s}`;
     btn.onclick = () => { fbMonthFilter = i; buildPillsFB(); filterFB(); };
     c.appendChild(btn);
   });
