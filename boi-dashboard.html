@@ -333,7 +333,7 @@ tr:last-child td { border-bottom: none; }
 .sub-page.active { display: block; }
 
 /* ===== ALL POSTS TABLE ===== */
-#p5-filter { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+#p5-filter { display: block; margin-bottom: 12px; }
 .p5-search {
   flex: 1; min-width: 160px;
   padding: 8px 12px; border: 1.5px solid #d1d5db; border-radius: 12px;
@@ -1033,6 +1033,7 @@ function renderP1() {
 function buildPills() {
   const c = document.getElementById('pills');
   c.innerHTML = '';
+  c.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:7px;';
   MONTHS.forEach((m,i) => {
     const btn = document.createElement('button');
     btn.className = 'pill' + (i === selIdx ? ' active' : '');
@@ -1189,20 +1190,26 @@ let selIdxP3 = -1; // -1 = ทั้งปี
 function buildPillsP3() {
   const c = document.getElementById('pills-p3');
   c.innerHTML = '';
-  // ปุ่มทั้งปี
+  // ปุ่ม "ทั้งปี" เต็มแถว
   const all = document.createElement('button');
   all.className = 'pill' + (selIdxP3 === -1 ? ' active' : '');
-  all.innerHTML = `<span class="pill-num">ทั้งหมด</span>ทั้งปี`;
+  all.style.cssText = 'width:100%;margin-bottom:7px;';
+  all.innerHTML = `<span class="pill-num">ทั้งหมด ทั้งปี</span>ดูทุกเดือน`;
   all.onclick = () => { selIdxP3 = -1; buildPillsP3(); updateP3(); };
   c.appendChild(all);
-  // ปุ่มรายเดือน
+  // Grid 4 คอลัมน์
+  const grid = document.createElement('div');
+  grid.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:7px;';
   MONTHS.forEach((m, i) => {
+    const count = allData.filter(r => matchM(r.month, MONTHS[i])).length;
     const btn = document.createElement('button');
     btn.className = 'pill' + (i === selIdxP3 ? ' active' : '');
+    btn.style.opacity = count === 0 ? '0.45' : '1';
     btn.innerHTML = `<span class="pill-num">เดือนที่ ${i+1}</span>${m.s}`;
     btn.onclick = () => { selIdxP3 = i; buildPillsP3(); updateP3(); };
-    c.appendChild(btn);
+    grid.appendChild(btn);
   });
+  c.appendChild(grid);
 }
 
 function updateP3() {
