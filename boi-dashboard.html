@@ -360,10 +360,9 @@ tr:last-child td { border-bottom: none; }
 <!-- TABS -->
 <div class="tabs">
   <div class="tab active" id="tab-0" onclick="switchTab(0)">ภาพรวมทั้งปี</div>
-  <div class="tab"        id="tab-1" onclick="switchTab(1)">รายเดือน</div>
-  <div class="tab"        id="tab-2" onclick="switchTab(2)">Top 5 Content</div>
-  <div class="tab"        id="tab-3" onclick="switchTab(3)">👥 Follower</div>
-  <div class="tab"        id="tab-4" onclick="switchTab(4)">📋 รายโพสต์</div>
+  <div class="tab"        id="tab-1" onclick="switchTab(1)">Top 5 Content</div>
+  <div class="tab"        id="tab-2" onclick="switchTab(2)">👥 Follower</div>
+  <div class="tab"        id="tab-3" onclick="switchTab(3)">📋 รายโพสต์</div>
 </div>
 
 <!-- EXPORT PPTX BUTTON -->
@@ -465,73 +464,8 @@ tr:last-child td { border-bottom: none; }
     </div>
   </div>
 
-  <!-- PAGE 2: รายเดือน -->
+  <!-- PAGE 2: Top 5 Content -->
   <div class="page" id="page-1">
-    <div class="loading" id="p2-spin"><div class="spin"></div><span>กำลังโหลด...</span></div>
-    <div id="p2-body" style="display:none">
-      <div class="card">
-        <div class="f-title">เลือกเดือน</div>
-        <div class="f-row">
-          <span>ตัวกรองเดือน →</span>
-          <div class="sel-btn" id="sel-lbl">ธันวาคม 2569</div>
-          <span style="font-size:11px">(กดปุ่มด้านล่างเพื่อเปลี่ยน)</span>
-        </div>
-        <div class="pills" id="pills"></div>
-      </div>
-      <div class="sc4">
-        <div class="sc">
-          <div class="sc-lbl">👁 REACH เดือนนี้</div>
-          <div class="sc-val" id="p2-r">—</div>
-          <div class="sc-meta gr" id="p2-rm">—</div>
-          <div class="sc-mom gr" id="p2-rmom"></div>
-        </div>
-        <div class="sc">
-          <div class="sc-lbl">👍 ENGAGEMENT</div>
-          <div class="sc-val" id="p2-e">—</div>
-          <div class="sc-meta gr" id="p2-em">—</div>
-          <div class="sc-mom gr" id="p2-emom"></div>
-        </div>
-        <div class="sc">
-          <div class="sc-lbl">👥 FOLLOWER</div>
-          <div class="sc-val" id="p2-f">—</div>
-          <div class="sc-meta gr" id="p2-fm">—</div>
-          <div class="sc-mom gr" id="p2-fmom"></div>
-        </div>
-        <div class="sc">
-          <div class="sc-lbl">📝 โพสต์เดือนนี้</div>
-          <div class="sc-val" id="p2-cnt">—</div>
-          <div class="sc-meta gr" id="p2-cntm">ชิ้นงาน</div>
-          <div class="sc-mom gr" id="p2-cntmom"></div>
-        </div>
-      </div>
-      <!-- Insight card รายเดือน -->
-      <div class="insight-card" id="p2-insight" style="display:none">
-        <div class="ic-title">💡 สรุปเดือนนี้</div>
-        <div id="p2-insight-body"></div>
-      </div>
-      <div class="card">
-        <div class="ct-title">KPI รวมรายเดือน (เปรียบเทียบทั้งปี)</div>
-        <div class="ct-box"><canvas id="c2"></canvas></div>
-      </div>
-      <div class="card">
-        <div class="tb-title">รายการโพสต์เดือนนี้</div>
-        <div class="tb-wrap">
-          <table>
-            <thead><tr>
-              <th class="ti">#</th>
-              <th>ชื่อโพสต์</th>
-              <th style="text-align:right">Reach</th>
-              <th style="text-align:right">Engagement</th>
-            </tr></thead>
-            <tbody id="p2-tb"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- PAGE 3: Top 5 Content -->
-  <div class="page" id="page-2">
     <div class="loading" id="p3-spin"><div class="spin"></div><span>กำลังโหลด...</span></div>
     <div id="p3-body" style="display:none">
       <div class="card">
@@ -545,8 +479,8 @@ tr:last-child td { border-bottom: none; }
     </div>
   </div>
 
-  <!-- PAGE 4: Follower Growth -->
-  <div class="page" id="page-3">
+  <!-- PAGE 3: Follower Growth -->
+  <div class="page" id="page-2">
     <div class="loading" id="p4-spin"><div class="spin"></div><span>กำลังโหลด...</span></div>
     <div id="p4-body" style="display:none">
       <div class="sc2" style="margin-bottom:10px">
@@ -581,8 +515,8 @@ tr:last-child td { border-bottom: none; }
     </div>
   </div>
 
-  <!-- PAGE 5: รายโพสต์ -->
-  <div class="page" id="page-4">
+  <!-- PAGE 4: รายโพสต์ -->
+  <div class="page" id="page-3">
     <div class="loading" id="p5-spin"><div class="spin"></div><span>กำลังโหลด...</span></div>
     <div id="p5-body" style="display:none">
 
@@ -662,6 +596,40 @@ tr:last-child td { border-bottom: none; }
 
       <!-- SUB-PAGE B: โพสต์ DV -->
       <div class="sub-page" id="spage-1">
+        <!-- Scorecard DV -->
+        <div class="sc-group sc-group-dv" style="margin-bottom:12px">
+          <div class="sc-group-header">
+            <span class="gh-badge">DV</span>
+            สรุปยอดโพสต์ Dr.Variety · ดึงจาก Sheet โพสต์ DV
+          </div>
+          <div class="sc4">
+            <div class="sc">
+              <div class="sc-lbl">👁 REACH</div>
+              <div class="sc-val" id="dv-sv-r">—</div>
+              <div class="sc-meta gr" id="dv-sv-rm">ยอดรวม</div>
+            </div>
+            <div class="sc">
+              <div class="sc-lbl">👍 ENGAGEMENT</div>
+              <div class="sc-val" id="dv-sv-e">—</div>
+              <div class="sc-meta gr">รวมทุกโพสต์</div>
+            </div>
+            <div class="sc">
+              <div class="sc-lbl">📝 โพสต์</div>
+              <div class="sc-val" id="dv-sv-cnt">—</div>
+              <div class="sc-meta gr" id="dv-sv-cntm">ชิ้นงาน</div>
+            </div>
+            <div class="sc">
+              <div class="sc-lbl">🏆 Reach สูงสุด</div>
+              <div class="sc-val" id="dv-sv-top">—</div>
+              <div class="sc-meta gr" id="dv-sv-topm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
+            </div>
+          </div>
+        </div>
+        <!-- KPI Chart DV -->
+        <div class="card" style="margin-bottom:12px">
+          <div class="ct-title">Reach รายเดือน · โพสต์ Dr.Variety</div>
+          <div class="ct-box"><canvas id="c-dv"></canvas></div>
+        </div>
         <div class="card">
           <div class="f-title">โพสต์ Dr.Variety</div>
           <div id="p5-filter">
@@ -688,8 +656,8 @@ tr:last-child td { border-bottom: none; }
               <tbody id="p5-tb"></tbody>
             </table>
           </div>
-        </div>
-      </div>
+        </div><!-- /card -->
+      </div><!-- /spage-1 -->
 
     </div>
   </div>
@@ -725,7 +693,7 @@ let fbInsData = [];
 let selIdx    = 0;
 let curTab    = 0;
 let curSubTab = 0;
-let chartP1   = null, chartP2 = null;
+let chartP1   = null, chartP2 = null, chartDV = null;
 
 // ========== UTILS ==========
 function fmt(n) {
@@ -749,14 +717,13 @@ function getMData(idx) { return allData.filter(r => matchM(r.month, MONTHS[idx])
 // ========== TAB ==========
 function switchTab(idx) {
   curTab = idx;
-  [0,1,2,3,4].forEach(i => {
+  [0,1,2,3].forEach(i => {
     document.getElementById('tab-'  + i).classList.toggle('active', i === idx);
     document.getElementById('page-' + i).classList.toggle('active', i === idx);
   });
-  if (idx === 1) setTimeout(() => renderP2(), 10);
-  if (idx === 2) setTimeout(() => renderP3(), 10);
-  if (idx === 3) setTimeout(() => renderP4(), 10);
-  if (idx === 4) setTimeout(() => renderP5(), 10);
+  if (idx === 1) setTimeout(() => renderP3(), 10);
+  if (idx === 2) setTimeout(() => renderP4(), 10);
+  if (idx === 3) setTimeout(() => renderP5(), 10);
 }
 
 // ========== CACHE ==========
@@ -1588,6 +1555,50 @@ function isVdo(r) {
   return t.includes('vdo') || t.includes('video') || t.includes('วิดีโอ');
 }
 
+function updateDVScorecard(filteredRows) {
+  // scorecard คำนวณจาก allData ทั้งหมด (ไม่ filter type/search)
+  const src = p5FilterIdx === -1 ? allData : getMData(p5FilterIdx);
+  const totalR = src.reduce((s,r)=>s+r.reach, 0);
+  const totalE = src.reduce((s,r)=>s+r.engagement, 0);
+  const best   = [...src].sort((a,b)=>b.reach-a.reach)[0];
+  const lbl    = p5FilterIdx === -1 ? 'ทั้งปี' : MONTHS[p5FilterIdx].s;
+  const set = (id,v) => { const el=document.getElementById(id); if(el) el.textContent=v; };
+  set('dv-sv-r',   src.length ? fmt(totalR) : '—');
+  set('dv-sv-rm',  src.length ? lbl : 'ยังไม่มีข้อมูล');
+  set('dv-sv-e',   src.length ? fmt(totalE) : '—');
+  set('dv-sv-cnt', src.length ? src.length : '—');
+  set('dv-sv-cntm',src.length ? 'ชิ้นงาน · ' + lbl : 'ยังไม่มีข้อมูล');
+  set('dv-sv-top', best ? fmt(best.reach) : '—');
+  set('dv-sv-topm',best ? (best.title.length>20 ? best.title.substring(0,20)+'…' : best.title) : '—');
+  renderDVChart();
+}
+
+function renderDVChart() {
+  const canvas = document.getElementById('c-dv');
+  if (!canvas) return;
+  const vals = MONTHS.map((_,i) => getMData(i).reduce((s,r)=>s+r.reach,0));
+  if (chartDV) chartDV.destroy();
+  chartDV = new Chart(canvas.getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: MONTHS.map((m,i) => [`เดือนที่ ${i+1}`, m.lbl]),
+      datasets: [{
+        data: vals,
+        backgroundColor: vals.map((v,i) => i===p5FilterIdx ? '#1a2e6e' : (v>0 ? '#93c5fd' : '#e2e8f0')),
+        borderRadius: 5, borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend:{display:false} },
+      scales: {
+        y: { beginAtZero:true, grid:{color:'#f1f5f9'}, ticks:{callback:v=>v>=1000?Math.round(v/1000)+'K':v, font:{size:10}} },
+        x: { grid:{display:false}, ticks:{font:{size:9}} }
+      }
+    }
+  });
+}
+
 function filterP5() {
   const src    = p5FilterIdx === -1 ? allData : getMData(p5FilterIdx);
   const q      = (document.getElementById('p5-search') || {}).value || '';
@@ -1595,8 +1606,8 @@ function filterP5() {
   if (p5TypeFilter === 'vdo')  rows = rows.filter(r => isVdo(r));
   if (p5TypeFilter === 'post') rows = rows.filter(r => !isVdo(r));
   if (q) rows = rows.filter(r => r.title.toLowerCase().includes(q.toLowerCase()));
+  updateDVScorecard(rows);
   const sorted = [...rows].sort((a, b) => {
-    // Sort by month index then by reach desc
     const mi = MONTHS.findIndex(m => matchM(a.month, m));
     const mj = MONTHS.findIndex(m => matchM(b.month, m));
     if (mi !== mj) return mi - mj;
@@ -1864,9 +1875,9 @@ async function init() {
   await Promise.all([loadLastUpdated()]);
   [allData, pageInsData, fbInsData] = await Promise.all([loadData(), loadPageInsights(), loadFBInsights()]);
   renderP1();
-  if (curTab === 1) renderP2();
-  if (curTab === 2) renderP3();
-  if (curTab === 4) renderP5();
+  if (curTab === 1) renderP3();
+  if (curTab === 2) renderP4();
+  if (curTab === 3) renderP5();
 }
 
 init();
