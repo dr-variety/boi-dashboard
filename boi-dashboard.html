@@ -360,9 +360,9 @@ tr:last-child td { border-bottom: none; }
 <!-- TABS -->
 <div class="tabs">
   <div class="tab active" id="tab-0" onclick="switchTab(0)">📊 Overview</div>
-  <div class="tab"        id="tab-1" onclick="switchTab(1)">🏆 Top Content</div>
-  <div class="tab"        id="tab-2" onclick="switchTab(2)">👥 Followers</div>
-  <div class="tab"        id="tab-3" onclick="switchTab(3)">📋 All Posts</div>
+  <div class="tab"        id="tab-1" onclick="switchTab(1)">📋 All Posts</div>
+  <div class="tab"        id="tab-2" onclick="switchTab(2)">🏆 Top Content</div>
+  <div class="tab"        id="tab-3" onclick="switchTab(3)">👥 Followers</div>
 </div>
 
 <!-- EXPORT PPTX BUTTON -->
@@ -715,15 +715,19 @@ function matchM(rowMonth, m) {
 function getMData(idx) { return allData.filter(r => matchM(r.month, MONTHS[idx])); }
 
 // ========== TAB ==========
+// tab index → page-div index mapping
+// tab-0=Overview(page-0), tab-1=AllPosts(page-3), tab-2=TopContent(page-1), tab-3=Followers(page-2)
+const TAB_PAGE = [0, 3, 1, 2];
 function switchTab(idx) {
   curTab = idx;
+  const targetPage = TAB_PAGE[idx];
   [0,1,2,3].forEach(i => {
     document.getElementById('tab-'  + i).classList.toggle('active', i === idx);
-    document.getElementById('page-' + i).classList.toggle('active', i === idx);
+    document.getElementById('page-' + i).classList.toggle('active', i === targetPage);
   });
-  if (idx === 1) setTimeout(() => renderP3(), 10);
-  if (idx === 2) setTimeout(() => renderP4(), 10);
-  if (idx === 3) setTimeout(() => renderP5(), 10);
+  if (idx === 1) setTimeout(() => renderP5(), 10); // All Posts
+  if (idx === 2) setTimeout(() => renderP3(), 10); // Top Content
+  if (idx === 3) setTimeout(() => renderP4(), 10); // Followers
 }
 
 // ========== CACHE ==========
@@ -811,7 +815,7 @@ function printReport() {
       [0,1,2,3].forEach(i => {
         const el = document.getElementById('page-' + i);
         el.style.display = '';
-        el.classList.toggle('active', i === curTab);
+        el.classList.toggle('active', i === TAB_PAGE[curTab]);
       });
     }, 500);
   }, 400);
@@ -1875,9 +1879,9 @@ async function init() {
   await Promise.all([loadLastUpdated()]);
   [allData, pageInsData, fbInsData] = await Promise.all([loadData(), loadPageInsights(), loadFBInsights()]);
   renderP1();
-  if (curTab === 1) renderP3();
-  if (curTab === 2) renderP4();
-  if (curTab === 3) renderP5();
+  if (curTab === 1) renderP5(); // All Posts
+  if (curTab === 2) renderP3(); // Top Content
+  if (curTab === 3) renderP4(); // Followers
 }
 
 init();
