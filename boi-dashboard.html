@@ -223,6 +223,19 @@ tr:last-child td { border-bottom: none; }
 .post-link { color: #1a2e6e; text-decoration: none; }
 .post-link:hover { text-decoration: underline; color: #3b82f6; }
 
+/* ===== BOI POST BADGE ===== */
+.boi-badge {
+  display: inline-block;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  border-radius: 20px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 /* ===== RESPONSIVE ===== */
 @media(max-width:400px) {
   .hd-title { font-size: 13px; }
@@ -750,6 +763,7 @@ tr:last-child td { border-bottom: none; }
                 <th style="text-align:right;min-width:50px">เดือน</th>
                 <th style="text-align:right">Reach</th>
                 <th style="text-align:right">Engagement</th>
+                <th style="min-width:90px">หมายเหตุ</th>
               </tr></thead>
               <tbody id="p5-tb"></tbody>
             </table>
@@ -777,7 +791,7 @@ const INSIGHTS_TEXT = ``;
 const FILE_ID       = '1mLeYh2sUjNRhHZIGDSGHg9suoueTuX-j2zOIm6Et_9w';
 const ANN_TARGET    = 8700000;
 const MON_TARGET    = ANN_TARGET / 12;
-const CACHE_KEY     = 'boi_dash_v4';
+const CACHE_KEY     = 'boi_dash_v5';
 const FOLLOWER_BASELINE = 145057; // ยอด Follower วันเริ่มสัญญา 16 พ.ย. 2569
 const CACHE_TTL     = 5 * 60 * 1000; // 5 minutes
 
@@ -867,6 +881,7 @@ async function loadData() {
     if (!parsed.table || !parsed.table.rows) return [];
 
     // Column: 0=เดือน,1=วันที่,2=ชื่อโพสต์,3=ลิงก์,4=Reach,5=Engagement,6=KPIรวม,7=หมายเหตุ,8=timestamp,9=ประเภท
+    // K=col10=ประเภทบูสต์ (DV/BOI POST) — internal flag only, ไม่แสดงตัวเลขงบ
     const val = (row, i) => {
       const c = row.c || [];
       return (c[i] && c[i].v != null) ? c[i].v : null;
@@ -888,6 +903,7 @@ async function loadData() {
       engagement: Number(val(row, 5)) || 0,
       kpiTotal:   Number(val(row, 6)) || 0,
       type:       String(val(row, 9) || '').trim(),
+      boostType:  String(val(row, 10) || '').trim(), // K: ประเภทบูสต์ — flag only
     })).filter(r => r.reach > 0 || r.engagement > 0)
       .map(r => ({
         ...r,
@@ -2018,7 +2034,7 @@ function filterP5() {
   document.getElementById('p5-count').textContent = `แสดง ${sorted.length} โพสต์`;
   const tb = document.getElementById('p5-tb');
   if (sorted.length === 0) {
-    tb.innerHTML = '<tr><td colspan="6" class="nd">ไม่พบโพสต์<br><small>ลองเปลี่ยนตัวกรอง</small></td></tr>';
+    tb.innerHTML = '<tr><td colspan="7" class="nd">ไม่พบโพสต์<br><small>ลองเปลี่ยนตัวกรอง</small></td></tr>';
     return;
   }
   tb.innerHTML = sorted.map((r, i) => {
@@ -2026,6 +2042,9 @@ function filterP5() {
       ? `<span class="type-badge type-vdo">🎬 VDO</span>`
       : `<span class="type-badge type-post">📝 ${r.type || 'โพสต์'}</span>`;
     const mLbl = MONTHS.find(m => matchM(r.month, m));
+    const boiNote = (r.boostType || '').toUpperCase() === 'BOI POST'
+      ? `<span class="boi-badge">🔵 BOI Post</span>`
+      : '';
     return `<tr>
       <td class="ti">${i+1}</td>
       <td>${r.link ? `<a href="${r.link}" target="_blank" rel="noopener" class="post-link">🔗 ${r.title}</a>` : r.title}</td>
@@ -2033,6 +2052,7 @@ function filterP5() {
       <td style="text-align:right;font-size:11px;color:#94a3b8;white-space:nowrap">${mLbl ? mLbl.s : r.month}</td>
       <td class="tn">${fmtN(r.reach)}</td>
       <td class="tn">${fmtN(r.engagement)}</td>
+      <td>${boiNote}</td>
     </tr>`;
   }).join('');
 }
