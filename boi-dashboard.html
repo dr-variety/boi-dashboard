@@ -385,6 +385,26 @@ tr:last-child td { border-bottom: none; }
           <div class="prog-det" id="kpi-det">0 / 8,700,000</div>
         </div>
       </div>
+      <!-- FORECAST TABLE -->
+      <div class="card" style="margin-bottom:10px">
+        <div class="ct-title">📈 KPI Performance · เป้าหมาย vs ผลจริง vs Forecast</div>
+        <div class="tb-wrap">
+          <table>
+            <thead><tr>
+              <th>KPI</th>
+              <th style="text-align:right">เป้าทั้งปี</th>
+              <th style="text-align:right">ยอดจริงสะสม</th>
+              <th style="text-align:right">Forecast สิ้นปี</th>
+              <th style="text-align:center">สถานะ</th>
+            </tr></thead>
+            <tbody id="forecast-tb">
+              <tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:12px">กำลังโหลด...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:6px;text-align:right">* Forecast = ค่าเฉลี่ยต่อเดือน × 12 · อัปเดตอัตโนมัติ</div>
+      </div>
+
       <!-- Page Insights Group -->
       <div class="sc-group sc-group-page">
         <div class="sc-group-header">
@@ -452,6 +472,14 @@ tr:last-child td { border-bottom: none; }
         <div id="p1-insight-body"></div>
       </div>
 
+      <!-- INSIGHTS & RECOMMENDATIONS (แบบ A — วางข้อความที่นี่) -->
+      <div class="card" id="insights-card" style="margin-bottom:10px;display:none">
+        <div class="ct-title">💡 Insights &amp; Recommendations
+          <span style="font-size:11px;font-weight:400;color:#94a3b8;margin-left:8px">สรุปโดย AI</span>
+        </div>
+        <div id="insights-body" style="font-size:13px;line-height:1.9;color:#334155;padding-top:10px;white-space:pre-wrap"></div>
+      </div>
+
       <!-- Footnote -->
       <div class="sc-footnote">
         <span class="fn-page">■ ยอดรวมเพจ</span> — ตัวเลข Reach และ Engagement รวมทุกโพสต์บน BOI Facebook Page รวมถึงโพสต์ Organic ของ BOI เอง ดึงจาก Facebook Page Insights เป็นรายเดือน<br>
@@ -475,6 +503,35 @@ tr:last-child td { border-bottom: none; }
       <div class="card">
         <div class="tb-title" id="p3-title">🏆 Top 5 Content · ทั้งปี · เรียงตาม Reach สูงสุด</div>
         <div class="rank-list" id="p3-tb"></div>
+      </div>
+
+      <!-- CONTENT ANALYSIS -->
+      <div class="card" style="margin-top:10px">
+        <div class="ct-title">📊 Content Analysis · วิเคราะห์ประสิทธิภาพเนื้อหา</div>
+
+        <!-- Post Type Breakdown -->
+        <div style="margin-top:14px">
+          <div style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px">ประสิทธิภาพตาม Post Type · Reach เฉลี่ยต่อโพสต์</div>
+          <div style="height:180px"><canvas id="c-type"></canvas></div>
+        </div>
+
+        <!-- Engagement Rate Top 5 -->
+        <div style="margin-top:18px">
+          <div style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px">Top 5 · Engagement Rate สูงสุด <span style="font-size:11px;font-weight:400;color:#94a3b8">(Engagement ÷ Reach × 100)</span></div>
+          <div id="ca-engrate"></div>
+        </div>
+
+        <!-- Monthly Trend FB -->
+        <div style="margin-top:18px">
+          <div style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px">Reach &amp; Engagement รายเดือน · FB Export</div>
+          <div style="height:180px"><canvas id="c-trend"></canvas></div>
+        </div>
+
+        <!-- Best Day of Week -->
+        <div style="margin-top:18px">
+          <div style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px">วันที่โพสต์แล้ว Reach สูงสุดเฉลี่ย</div>
+          <div id="ca-bestday"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -707,6 +764,16 @@ tr:last-child td { border-bottom: none; }
 
 <script>
 // ========== CONFIG ==========
+// ⛔ BUDGET & EFFICIENCY — ข้อมูลงบประมาณภายใน
+// ห้ามดึง Sheet "Budget" มาแสดงบนหน้าเว็บเด็ดขาด
+// ข้อมูลนี้เป็น INTERNAL เท่านั้น ดูได้จาก Google Sheets โดยตรง
+// DO NOT fetch or display budget data on any web page
+
+// ========== INSIGHTS & RECOMMENDATIONS (แบบ A) ==========
+// วิธีใช้: ส่งข้อมูลให้ AI วิเคราะห์ แล้ว copy ผลลัพธ์มาวางระหว่าง backtick ด้านล่าง
+// จากนั้น re-upload ไฟล์ไปยัง GitHub Pages ตามปกติ
+const INSIGHTS_TEXT = ``;
+
 const FILE_ID       = '1mLeYh2sUjNRhHZIGDSGHg9suoueTuX-j2zOIm6Et_9w';
 const ANN_TARGET    = 8700000;
 const MON_TARGET    = ANN_TARGET / 12;
@@ -1016,6 +1083,9 @@ function renderP1() {
     insEl.style.display = 'block';
   }
 
+  renderForecast();
+  renderInsights();
+
   const lbls = MONTHS.map((m,i) => [`เดือนที่ ${i+1}`, m.lbl]);
   const vals = MONTHS.map((_,i) => getMData(i).reduce((s,r)=>s+r.kpiTotal,0));
 
@@ -1251,11 +1321,194 @@ function updateP3() {
       </div>`).join('');
 }
 
+// ========== FORECAST ==========
+function renderForecast() {
+  const nM = MONTHS.map((_,i) => getMData(i)).filter(d => d.length > 0).length;
+  const tb = document.getElementById('forecast-tb');
+  if (!tb) return;
+  if (nM === 0) {
+    tb.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:12px">ยังไม่มีข้อมูล</td></tr>';
+    return;
+  }
+
+  const totalR = allData.reduce((s,r) => s + r.reach, 0);
+  const totalE = allData.reduce((s,r) => s + r.engagement, 0);
+  const totalP = allData.length;
+  const latestPI = pageInsData.length > 0 ? pageInsData[pageInsData.length-1] : null;
+  const followerGain = latestPI ? latestPI.follower - FOLLOWER_BASELINE : null;
+
+  const fcR = Math.round((totalR / nM) * 12);
+  const fcE = Math.round((totalE / nM) * 12);
+  const fcP = Math.round((totalP / nM) * 12);
+
+  function badge(fc, tgt) {
+    const ratio = fc / tgt;
+    if (ratio >= 1)   return '<span style="background:#dcfce7;color:#15803d;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px">On Track ✓</span>';
+    if (ratio >= 0.7) return '<span style="background:#fef9c3;color:#a16207;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px">ใกล้เป้า</span>';
+    return '<span style="background:#fee2e2;color:#b91c1c;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px">Off Track ⚠</span>';
+  }
+
+  function fcColor(fc, tgt) {
+    const r = fc / tgt;
+    return r >= 1 ? '#15803d' : r >= 0.7 ? '#d97706' : '#b91c1c';
+  }
+
+  const rows = [
+    { label: '👁 VIEWERS (Reach)',  tgt: ANN_TARGET, actual: totalR, fc: fcR },
+    { label: '👍 Engagement',       tgt: null,        actual: totalE, fc: fcE },
+    { label: '📝 โพสต์ DV',         tgt: null,        actual: totalP, fc: fcP },
+  ];
+
+  tb.innerHTML = rows.map(r => `
+    <tr>
+      <td style="font-weight:600">${r.label}</td>
+      <td style="text-align:right">${r.tgt ? fmtN(r.tgt) : '<span style="color:#94a3b8">—</span>'}</td>
+      <td style="text-align:right">${fmtN(r.actual)}</td>
+      <td style="text-align:right;font-weight:700;color:${r.tgt ? fcColor(r.fc,r.tgt) : '#334155'}">${fmtN(r.fc)}</td>
+      <td style="text-align:center">${r.tgt ? badge(r.fc, r.tgt) : '<span style="color:#94a3b8;font-size:11px">ไม่มีเป้า</span>'}</td>
+    </tr>
+  `).join('');
+}
+
+// ========== INSIGHTS ==========
+function renderInsights() {
+  const card = document.getElementById('insights-card');
+  const body = document.getElementById('insights-body');
+  if (!card || !body) return;
+  if (INSIGHTS_TEXT && INSIGHTS_TEXT.trim()) {
+    body.textContent = INSIGHTS_TEXT.trim();
+    card.style.display = 'block';
+  } else {
+    card.style.display = 'none';
+  }
+}
+
+// ========== CONTENT ANALYSIS ==========
+let chartCAType = null, chartCATrend = null;
+
+function renderContentAnalysis() {
+  if (!fbInsData || fbInsData.length === 0) return;
+
+  // --- 1. Post Type Breakdown ---
+  const typeMap = {};
+  fbInsData.forEach(r => {
+    const t = (r.postType || 'Other').trim();
+    if (!typeMap[t]) typeMap[t] = { total: 0, count: 0 };
+    typeMap[t].total += r.viewers;
+    typeMap[t].count += 1;
+  });
+  const types = Object.entries(typeMap)
+    .map(([t, v]) => ({ type: t, avg: v.count ? Math.round(v.total / v.count) : 0, count: v.count }))
+    .sort((a,b) => b.avg - a.avg);
+  const typeColors = ['#1a2e6e','#2563eb','#60a5fa','#93c5fd','#bfdbfe'];
+  if (chartCAType) chartCAType.destroy();
+  const ctxType = document.getElementById('c-type');
+  if (ctxType) {
+    chartCAType = new Chart(ctxType.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: types.map(t => `${t.type} (${t.count})`),
+        datasets: [{ data: types.map(t => t.avg), backgroundColor: types.map((_,i) => typeColors[i]||'#cbd5e1'), borderRadius: 5, borderSkipped: false }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false },
+          tooltip: { callbacks: { label: c => ` Reach เฉลี่ย: ${fmtN(c.parsed.x)}` } } },
+        scales: {
+          x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { callback: v => v>=1000?Math.round(v/1000)+'K':v, font:{size:10} } },
+          y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+        }
+      }
+    });
+  }
+
+  // --- 2. Engagement Rate Top 5 ---
+  const engRateEl = document.getElementById('ca-engrate');
+  if (engRateEl) {
+    const withRate = fbInsData
+      .filter(r => r.viewers > 0)
+      .map(r => ({ ...r, rate: (r.engagement / r.viewers * 100) }))
+      .sort((a,b) => b.rate - a.rate)
+      .slice(0, 5);
+    engRateEl.innerHTML = withRate.map((r,i) => {
+      const title = r.title ? (r.title.length > 40 ? r.title.substring(0,40)+'…' : r.title) : '—';
+      const pct = r.rate.toFixed(2);
+      return `
+        <div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#334155;margin-bottom:3px">
+            <span>${i+1}. ${title}</span>
+            <span style="font-weight:700;color:#1a2e6e;min-width:50px;text-align:right">${pct}%</span>
+          </div>
+          <div style="background:#e2e8f0;border-radius:4px;height:5px;overflow:hidden">
+            <div style="background:#2563eb;height:100%;border-radius:4px;width:${Math.min(100,r.rate/withRate[0].rate*100).toFixed(1)}%"></div>
+          </div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:2px">Reach ${fmtN(r.viewers)} · Engagement ${fmtN(r.engagement)}</div>
+        </div>`;
+    }).join('');
+  }
+
+  // --- 3. Monthly Trend ---
+  const trendVals = MONTHS.map((_,i) => {
+    const rows = fbInsData.filter(r => matchFBMonth(r, i));
+    return { reach: rows.reduce((s,r)=>s+r.viewers,0), eng: rows.reduce((s,r)=>s+r.engagement,0) };
+  });
+  if (chartCATrend) chartCATrend.destroy();
+  const ctxTrend = document.getElementById('c-trend');
+  if (ctxTrend) {
+    chartCATrend = new Chart(ctxTrend.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: MONTHS.map((m,i) => [`เดือนที่ ${i+1}`, m.lbl]),
+        datasets: [
+          { label: 'Reach', data: trendVals.map(v=>v.reach), backgroundColor: '#93c5fd', borderRadius: 4, borderSkipped: false, yAxisID: 'y' },
+          { label: 'Engagement', data: trendVals.map(v=>v.eng), backgroundColor: '#1a2e6e', borderRadius: 4, borderSkipped: false, yAxisID: 'y2' }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, boxWidth: 12 } } },
+        scales: {
+          y:  { beginAtZero: true, position: 'left',  grid: { color: '#f1f5f9' }, ticks: { callback: v=>v>=1000?Math.round(v/1000)+'K':v, font:{size:9} } },
+          y2: { beginAtZero: true, position: 'right', grid: { display: false }, ticks: { callback: v=>v>=1000?Math.round(v/1000)+'K':v, font:{size:9} } },
+          x:  { grid: { display: false }, ticks: { font: { size: 9 } } }
+        }
+      }
+    });
+  }
+
+  // --- 4. Best Day of Week ---
+  const DAY_TH = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+  const dayMap = Array.from({length:7}, () => ({ total: 0, count: 0 }));
+  fbInsData.forEach(r => {
+    if (!r.publishTime) return;
+    const d = new Date(r.publishTime);
+    if (isNaN(d)) return;
+    const day = d.getDay();
+    dayMap[day].total += r.viewers;
+    dayMap[day].count += 1;
+  });
+  const bestDayEl = document.getElementById('ca-bestday');
+  if (bestDayEl) {
+    const dayData = dayMap.map((d,i) => ({ day: DAY_TH[i], avg: d.count ? Math.round(d.total/d.count) : 0, count: d.count }));
+    const maxAvg = Math.max(...dayData.map(d=>d.avg), 1);
+    bestDayEl.innerHTML = dayData.map(d => `
+      <div style="display:grid;grid-template-columns:60px 1fr 70px;align-items:center;gap:8px;margin-bottom:8px">
+        <span style="font-size:12px;color:#334155;font-weight:${d.avg===maxAvg?'700':'400'}">${d.day}</span>
+        <div style="background:#e2e8f0;border-radius:4px;height:6px;overflow:hidden">
+          <div style="background:${d.avg===maxAvg?'#1a2e6e':'#93c5fd'};height:100%;border-radius:4px;width:${maxAvg?Math.round(d.avg/maxAvg*100):0}%"></div>
+        </div>
+        <span style="font-size:11px;color:#64748b;text-align:right">${d.count?fmtN(d.avg)+' avg':'—'}</span>
+      </div>`).join('');
+  }
+}
+
 function renderP3() {
   document.getElementById('p3-spin').style.display = 'none';
   document.getElementById('p3-body').style.display = 'block';
   buildPillsP3();
   updateP3();
+  setTimeout(() => renderContentAnalysis(), 50);
 }
 
 // ========== AUDIENCE INSIGHTS (hardcoded from FB Page Insights export) ==========
