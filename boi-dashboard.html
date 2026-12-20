@@ -592,6 +592,18 @@ tr:last-child td { border-bottom: none; }
         </div>
       </div>
 
+      <!-- DAILY FOLLOWER CHART -->
+      <div class="card" style="margin-top:12px">
+        <div class="ct-title">📈 ผู้ติดตามใหม่รายวัน · New Followers per Day</div>
+        <div id="fd-pills" class="pills" style="margin-bottom:12px"></div>
+        <div class="sc2" style="margin-bottom:14px">
+          <div class="sc"><div class="sc-lbl">ผู้ติดตามใหม่เดือนนี้</div><div class="sc-val" id="fd-total">—</div><div class="sc-meta gr" id="fd-month-lbl">—</div></div>
+          <div class="sc"><div class="sc-lbl">วันสูงสุด</div><div class="sc-val" id="fd-peak">—</div><div class="sc-meta gr" id="fd-peak-lbl">—</div></div>
+        </div>
+        <div style="position:relative;height:180px"><canvas id="c-fd"></canvas></div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:6px">* ข้อมูลรายวัน — วางข้อมูลต่อท้ายใน Sheet "FollowerDaily"</div>
+      </div>
+
       <!-- AUDIENCE INSIGHTS -->
       <div class="card" style="margin-top:12px">
         <div class="ct-title">👥 Audience Insights
@@ -1572,6 +1584,118 @@ const AUD_COUNTRIES = [
 
 let chartAudAge = null;
 
+// ========== LOAD FOLLOWER DAILY ==========
+let followerDailyData = []; // [{date: Date, count: number, label: string}]
+let fdMonthFilter = null;   // null = เดือนล่าสุด
+let chartFD = null;
+
+async function loadFollowerDaily() {
+  try {
+    const url = `https://docs.google.com/spreadsheets/d/${FILE_ID}/gviz/tq?tqx=out:json&sheet=FollowerDaily`;
+    const res  = await fetch(url);
+    const text = await res.text();
+    const json   = text.replace(/^[^(]+\(/, '').replace(/\);\s*$/, '');
+    const parsed = JSON.parse(json);
+    if (!parsed.table || !parsed.table.rows) return [];
+    const rows = [];
+    parsed.table.rows.forEach(row => {
+      const c = row.c || [];
+      const rawA = c[0] ? (c[0].v || '') : '';
+      const rawB = c[1] ? c[1].v : null;
+      if (rawB === null || rawB === '') return;
+      // try parse date — skip section headers
+      const str = String(rawA).trim();
+      const d = new Date(str);
+      if (isNaN(d.getTime())) return;
+      rows.push({ date: d, count: Number(rawB) || 0 });
+    });
+    return rows;
+  } catch(e) { console.error('loadFollowerDaily:', e); return []; }
+}
+
+function getFDMonths(data) {
+  // returns unique year-month keys sorted asc
+  const seen = {};
+  data.forEach(r => {
+    const k = `${r.date.getFullYear()}-${String(r.date.getMonth()+1).padStart(2,'0')}`;
+    if (!seen[k]) seen[k] = { key: k, year: r.date.getFullYear(), month: r.date.getMonth() };
+  });
+  return Object.values(seen).sort((a,b) => a.key.localeCompare(b.key));
+}
+
+const TH_MONTHS_SHORT = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+
+function renderFollowerDaily() {
+  if (!followerDailyData || followerDailyData.length === 0) return;
+  const months = getFDMonths(followerDailyData);
+  if (!months.length) return;
+
+  // default = เดือนล่าสุด
+  if (!fdMonthFilter) fdMonthFilter = months[months.length - 1].key;
+
+  // build pills
+  const pillC = document.getElementById('fd-pills');
+  if (pillC) {
+    pillC.innerHTML = months.map(m => {
+      const thYear = m.year + 543;
+      const lbl = `${TH_MONTHS_SHORT[m.month]} ${String(thYear).slice(-2)}`;
+      return `<button class="pill${m.key === fdMonthFilter ? ' active' : ''}"
+        onclick="fdMonthFilter='${m.key}';renderFollowerDaily()">${lbl}</button>`;
+    }).join('');
+  }
+
+  // filter rows
+  const rows = followerDailyData.filter(r => {
+    const k = `${r.date.getFullYear()}-${String(r.date.getMonth()+1).padStart(2,'0')}`;
+    return k === fdMonthFilter;
+  });
+
+  // scorecard
+  const total = rows.reduce((s,r) => s + r.count, 0);
+  const peak  = rows.length ? rows.reduce((a,b) => b.count > a.count ? b : a) : null;
+  const selM  = months.find(m => m.key === fdMonthFilter);
+  const thYear = selM ? selM.year + 543 : '';
+  const mLbl = selM ? `${TH_MONTHS_SHORT[selM.month]} ${thYear}` : '';
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('fd-total', fmt(total));
+  set('fd-month-lbl', mLbl);
+  set('fd-peak', peak ? peak.count : '—');
+  set('fd-peak-lbl', peak ? `${peak.date.getDate()} ${TH_MONTHS_SHORT[peak.date.getMonth()]}` : '—');
+
+  // chart
+  const canvas = document.getElementById('c-fd');
+  if (!canvas) return;
+  if (chartFD) { chartFD.destroy(); chartFD = null; }
+  const labels = rows.map(r => r.date.getDate());
+  const values = rows.map(r => r.count);
+  chartFD = new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        data: values,
+        borderColor: '#1a2e6e',
+        backgroundColor: 'rgba(26,46,110,0.08)',
+        borderWidth: 2,
+        pointRadius: rows.length <= 31 ? 3 : 1,
+        pointBackgroundColor: '#1a2e6e',
+        fill: true,
+        tension: 0.3,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: {
+        callbacks: { title: items => `วันที่ ${items[0].label}`, label: items => `${items.raw} คน` }
+      }},
+      scales: {
+        x: { ticks: { font: { size: 10 }, maxTicksLimit: 10 }, grid: { display: false } },
+        y: { ticks: { font: { size: 10 } }, grid: { color: 'rgba(0,0,0,0.05)' }, beginAtZero: true }
+      }
+    }
+  });
+}
+
 function renderAudience() {
   // Age & Gender chart
   const canvas = document.getElementById('c-aud-age');
@@ -1784,6 +1908,7 @@ function renderP4() {
 
   // render audience section (always available — hardcoded)
   setTimeout(() => renderAudience(), 50);
+  setTimeout(() => renderFollowerDaily(), 80);
 }
 
 // ========== LOAD FB INSIGHTS ==========
@@ -2313,7 +2438,7 @@ async function exportPPTX() {
 // ========== INIT ==========
 async function init() {
   await Promise.all([loadLastUpdated()]);
-  [allData, pageInsData, fbInsData] = await Promise.all([loadData(), loadPageInsights(), loadFBInsights()]);
+  [allData, pageInsData, fbInsData, followerDailyData] = await Promise.all([loadData(), loadPageInsights(), loadFBInsights(), loadFollowerDaily()]);
   renderP1();
   if (curTab === 1) renderP5(); // All Posts
   if (curTab === 2) renderP3(); // Top Content
