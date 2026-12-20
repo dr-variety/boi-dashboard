@@ -800,7 +800,7 @@ const INSIGHTS_TEXT = ``;
 const FILE_ID       = '1mLeYh2sUjNRhHZIGDSGHg9suoueTuX-j2zOIm6Et_9w';
 const ANN_TARGET    = 8700000;
 const MON_TARGET    = ANN_TARGET / 12;
-const CACHE_KEY     = 'boi_dash_v5';
+const CACHE_KEY     = 'boi_dash_v6';
 const FOLLOWER_BASELINE = 145057; // ยอด Follower วันเริ่มสัญญา 16 พ.ย. 2569
 const CACHE_TTL     = 5 * 60 * 1000; // 5 minutes
 
@@ -889,8 +889,8 @@ async function loadData() {
 
     if (!parsed.table || !parsed.table.rows) return [];
 
-    // Column: 0=เดือน,1=วันที่,2=ชื่อโพสต์,3=ลิงก์,4=Reach,5=Engagement,6=KPIรวม,7=หมายเหตุ,8=timestamp,9=ประเภท
-    // K=col10=ประเภทบูสต์ (DV/BOI POST) — internal flag only, ไม่แสดงตัวเลขงบ
+    // Column: 0=ลำดับ,1=เดือน,2=วันที่,3=ชื่อโพสต์,4=ลิงก์,5=Reach,6=Engagement,7=KPIรวม,8=ประเภทบูสต์,9=หมายเหตุ
+    // หมายเหตุ: คอลัมน์ A=ลำดับ ทำให้ index เลื่อน +1 จากเดิมทั้งหมด
     const val = (row, i) => {
       const c = row.c || [];
       return (c[i] && c[i].v != null) ? c[i].v : null;
@@ -904,15 +904,15 @@ async function loadData() {
     };
 
     let data = parsed.table.rows.map(row => ({
-      month:      String(val(row, 0) || ''),
-      date:       valStr(row, 1) || '',
-      title:      String(val(row, 2) || '—'),
-      link:       String(val(row, 3) || ''),
-      reach:      Number(val(row, 4)) || 0,
-      engagement: Number(val(row, 5)) || 0,
-      kpiTotal:   Number(val(row, 6)) || 0,
+      month:      String(val(row, 1) || ''),
+      date:       valStr(row, 2) || '',
+      title:      String(val(row, 3) || '—'),
+      link:       String(val(row, 4) || ''),
+      reach:      Number(val(row, 5)) || 0,
+      engagement: Number(val(row, 6)) || 0,
+      kpiTotal:   Number(val(row, 7)) || 0,
       type:       String(val(row, 9) || '').trim(),
-      boostType:  String(val(row, 10) || '').trim(), // K: ประเภทบูสต์ — flag only
+      boostType:  String(val(row, 8) || '').trim(), // I: ประเภทบูสต์ — flag only
     })).filter(r => r.reach > 0 || r.engagement > 0)
       .map(r => ({
         ...r,
