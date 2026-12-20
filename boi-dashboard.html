@@ -223,6 +223,15 @@ tr:last-child td { border-bottom: none; }
 .post-link { color: #1a2e6e; text-decoration: none; }
 .post-link:hover { text-decoration: underline; color: #3b82f6; }
 
+/* ===== TITLE TRUNCATE ===== */
+.title-trunc {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 260px;
+}
+
 /* ===== BOI POST BADGE ===== */
 .boi-badge {
   display: inline-block;
@@ -1905,9 +1914,12 @@ function filterFB() {
       ? `<span class="type-badge type-vdo">🎬 Video</span>`
       : `<span class="type-badge type-post">📝 ${r.postType||'Post'}</span>`;
     const dateStr = r.publishTime ? r.publishTime.split(',')[0] : '—';
-    const title = r.permalink
-      ? `<a href="${r.permalink}" target="_blank" rel="noopener" class="post-link">🔗 ${r.title}</a>`
-      : r.title;
+    const rawTitle = r.title.replace(/\n/g,' ').trim();
+    const shortTitle = rawTitle.length > 80 ? rawTitle.substring(0, 80) + '…' : rawTitle;
+    const titleInner = r.permalink
+      ? `<a href="${r.permalink}" target="_blank" rel="noopener" class="post-link" title="${rawTitle.replace(/"/g,'&quot;')}">🔗 ${shortTitle}</a>`
+      : `<span title="${rawTitle.replace(/"/g,'&quot;')}">${shortTitle}</span>`;
+    const title = `<span class="title-trunc">${titleInner}</span>`;
     return `<tr>
       <td class="ti">${i+1}</td>
       <td>${title}</td>
@@ -2045,9 +2057,15 @@ function filterP5() {
     const boiNote = (r.boostType || '').toUpperCase() === 'BOI POST'
       ? `<span class="boi-badge">🔵 BOI Post</span>`
       : '';
+    const rawTitleP5 = r.title.replace(/\n/g,' ').trim();
+    const shortTitleP5 = rawTitleP5.length > 80 ? rawTitleP5.substring(0, 80) + '…' : rawTitleP5;
+    const titleCellP5 = `<span class="title-trunc">${r.link
+      ? `<a href="${r.link}" target="_blank" rel="noopener" class="post-link" title="${rawTitleP5.replace(/"/g,'&quot;')}">🔗 ${shortTitleP5}</a>`
+      : `<span title="${rawTitleP5.replace(/"/g,'&quot;')}">${shortTitleP5}</span>`
+    }</span>`;
     return `<tr>
       <td class="ti">${i+1}</td>
-      <td>${r.link ? `<a href="${r.link}" target="_blank" rel="noopener" class="post-link">🔗 ${r.title}</a>` : r.title}</td>
+      <td>${titleCellP5}</td>
       <td>${badge}</td>
       <td style="text-align:right;font-size:11px;color:#94a3b8;white-space:nowrap">${mLbl ? mLbl.s : r.month}</td>
       <td class="tn">${fmtN(r.reach)}</td>
