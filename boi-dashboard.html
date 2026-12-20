@@ -601,7 +601,21 @@ tr:last-child td { border-bottom: none; }
           <div class="sc"><div class="sc-lbl">วันสูงสุด</div><div class="sc-val" id="fd-peak">—</div><div class="sc-meta gr" id="fd-peak-lbl">—</div></div>
         </div>
         <div style="position:relative;height:180px"><canvas id="c-fd"></canvas></div>
-        <div style="font-size:11px;color:#94a3b8;margin-top:6px">* ข้อมูลรายวัน — วางข้อมูลต่อท้ายใน Sheet "FollowerDaily"</div>
+        <!-- DAILY TABLE -->
+        <div style="margin-top:16px;overflow-x:auto">
+          <table id="fd-table" style="width:100%;border-collapse:collapse;font-size:13px">
+            <thead>
+              <tr style="background:#f1f5fb;color:#1a2e6e;font-weight:700">
+                <th style="padding:7px 10px;text-align:left;border-radius:8px 0 0 8px">วันที่</th>
+                <th style="padding:7px 10px;text-align:right">ผู้ติดตามใหม่</th>
+                <th style="padding:7px 10px;text-align:right;border-radius:0 8px 8px 0">สะสมเดือนนี้</th>
+              </tr>
+            </thead>
+            <tbody id="fd-tbody"></tbody>
+            <tfoot id="fd-tfoot"></tfoot>
+          </table>
+        </div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:8px">* ข้อมูลรายวัน — วางข้อมูลต่อท้ายใน Sheet "FollowerDaily"</div>
       </div>
 
       <!-- AUDIENCE INSIGHTS -->
@@ -1694,6 +1708,44 @@ function renderFollowerDaily() {
       }
     }
   });
+
+  // daily table
+  const tbody = document.getElementById('fd-tbody');
+  const tfoot = document.getElementById('fd-tfoot');
+  if (!tbody) return;
+  const TH_DAYS = ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+  let cumulative = 0;
+  const dataRows = rows.filter(r => r.count > 0 || rows.indexOf(r) < rows.findIndex(x => x.count === 0 && rows.slice(rows.indexOf(x)+1).every(y => y.count === 0)));
+  // show all rows that have data or are before trailing zeros
+  const lastDataIdx = rows.reduce((acc, r, i) => r.count > 0 ? i : acc, -1);
+  tbody.innerHTML = rows.slice(0, lastDataIdx + 1).map((r, i) => {
+    cumulative += r.count;
+    const dayName = TH_DAYS[r.date.getDay()];
+    const dateStr = `${r.date.getDate()} ${TH_MONTHS_SHORT[r.date.getMonth()]}`;
+    const isWkend = r.date.getDay() === 0 || r.date.getDay() === 6;
+    const bg = i % 2 === 0 ? '#fff' : '#f8fafd';
+    const countColor = r.count >= (peak ? peak.count : Infinity) ? '#1a2e6e' : (r.count > 0 ? '#374151' : '#94a3b8');
+    const countFw = r.count >= (peak ? peak.count : Infinity) ? '800' : '500';
+    const peakBadge = r.count > 0 && peak && r.count === peak.count
+      ? `<span style="font-size:9px;background:#fef3c7;color:#92400e;border-radius:4px;padding:1px 5px;margin-left:4px;font-weight:700">สูงสุด</span>` : '';
+    return `<tr style="background:${bg}${isWkend ? ';opacity:0.6' : ''}">
+      <td style="padding:6px 10px;color:#374151;font-size:12px">
+        <span style="color:#94a3b8;font-size:11px;margin-right:4px">${dayName}</span>${dateStr}
+      </td>
+      <td style="padding:6px 10px;text-align:right;color:${countColor};font-weight:${countFw}">
+        ${r.count > 0 ? '+' + fmt(r.count) : '<span style="color:#cbd5e1">—</span>'}${peakBadge}
+      </td>
+      <td style="padding:6px 10px;text-align:right;color:#1a2e6e;font-weight:600">${fmt(cumulative)}</td>
+    </tr>`;
+  }).join('');
+
+  if (tfoot) {
+    tfoot.innerHTML = `<tr style="background:#f1f5fb;font-weight:800;color:#1a2e6e;border-top:2px solid #e2e8f0">
+      <td style="padding:8px 10px;border-radius:0 0 0 8px">รวม</td>
+      <td style="padding:8px 10px;text-align:right">+${fmt(total)}</td>
+      <td style="padding:8px 10px;text-align:right;border-radius:0 0 8px 0">${fmt(total)}</td>
+    </tr>`;
+  }
 }
 
 function renderAudience() {
