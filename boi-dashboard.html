@@ -826,7 +826,7 @@ const INSIGHTS_TEXT = ``;
 const FILE_ID       = '1mLeYh2sUjNRhHZIGDSGHg9suoueTuX-j2zOIm6Et_9w';
 const ANN_TARGET    = 8700000;
 const MON_TARGET    = ANN_TARGET / 12;
-const CACHE_KEY     = 'boi_dash_v6';
+const CACHE_KEY     = 'boi_dash_v7';
 const FOLLOWER_BASELINE = 145057; // ยอด Follower วันเริ่มสัญญา 16 พ.ย. 2569
 const CACHE_TTL     = 5 * 60 * 1000; // 5 minutes
 
@@ -1599,9 +1599,19 @@ const AUD_COUNTRIES = [
 let chartAudAge = null;
 
 // ========== LOAD FOLLOWER DAILY ==========
-let followerDailyData = []; // [{date: Date, count: number, label: string}]
+let followerDailyData = []; // [{date: Date, count: number}]
 let fdMonthFilter = null;   // null = เดือนล่าสุด
 let chartFD = null;
+
+// gviz คืนวันที่เป็น "Date(2026,11,1)" (month 0-indexed) — ต้อง parse เอง
+function parseGvizDate(v) {
+  if (v === null || v === undefined) return null;
+  const str = String(v).trim();
+  const m = str.match(/^Date\((\d+),(\d+),(\d+)\)$/);
+  if (m) return new Date(Number(m[1]), Number(m[2]), Number(m[3]));
+  const d = new Date(str); // fallback สำหรับ plain string
+  return isNaN(d.getTime()) ? null : d;
+}
 
 async function loadFollowerDaily() {
   try {
@@ -1614,13 +1624,11 @@ async function loadFollowerDaily() {
     const rows = [];
     parsed.table.rows.forEach(row => {
       const c = row.c || [];
-      const rawA = c[0] ? (c[0].v || '') : '';
+      const rawA = c[0] ? c[0].v : null;
       const rawB = c[1] ? c[1].v : null;
       if (rawB === null || rawB === '') return;
-      // try parse date — skip section headers
-      const str = String(rawA).trim();
-      const d = new Date(str);
-      if (isNaN(d.getTime())) return;
+      const d = parseGvizDate(rawA);
+      if (!d) return; // skip section headers
       rows.push({ date: d, count: Number(rawB) || 0 });
     });
     return rows;
