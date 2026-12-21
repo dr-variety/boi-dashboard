@@ -1416,7 +1416,7 @@ function renderForecast() {
       <td style="text-align:right">${r.tgt ? fmtN(r.tgt) : '<span style="color:#94a3b8">—</span>'}</td>
       <td style="text-align:right">${fmtN(r.actual)}</td>
       <td style="text-align:right;font-weight:700;color:${r.tgt ? fcColor(r.fc,r.tgt) : '#334155'}">${fmtN(r.fc)}</td>
-      <td style="text-align:center">${r.tgt ? badge(r.fc, r.tgt) : '<span style="color:#94a3b8;font-size:11px">ไม่มีเป้า</span>'}</td>
+      <td style="text-align:center">${r.tgt ? badge(r.fc, r.tgt) : '<span style="color:#cbd5e1">—</span>'}</td>
     </tr>
   `).join('');
 }
