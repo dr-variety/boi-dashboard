@@ -1376,25 +1376,23 @@ function updateP3() {
 // ========== FORECAST ==========
 function renderForecast() {
   const nM = MONTHS.map((_,i) => getMData(i)).filter(d => d.length > 0).length;
-  const nMpiCheck = pageInsData.filter(r => r.pageReach > 0 || r.pageEngage > 0).length;
   const tb = document.getElementById('forecast-tb');
   if (!tb) return;
-  if (nM === 0 && nMpiCheck === 0) {
+  if (nM === 0) {
     tb.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:12px">ยังไม่มีข้อมูล</td></tr>';
     return;
   }
 
-  // Reach & Engagement — ดึงจาก PageInsights (ยอด Page จริง)
-  const totalR = pageInsData.reduce((s,r) => s + r.pageReach,  0);
-  const totalE = pageInsData.reduce((s,r) => s + r.pageEngage, 0);
+  // Reach & Engagement — ดึงจากโพสต์ที่ Dr. Variety ผลิต (KPI ตามสัญญา)
+  const totalR = allData.reduce((s,r) => s + r.reach, 0);
+  const totalE = allData.reduce((s,r) => s + r.engagement, 0);
   const totalP = allData.length;
   const latestPI = pageInsData.length > 0 ? pageInsData[pageInsData.length-1] : null;
   const followerGain = latestPI ? latestPI.follower - FOLLOWER_BASELINE : null;
 
-  const nMpi = pageInsData.filter(r => r.pageReach > 0 || r.pageEngage > 0).length || nM;
-  const fcR = Math.round((totalR / nMpi) * 12);
-  const fcE = Math.round((totalE / nMpi) * 12);
-  const fcP = Math.round((totalP / nM)   * 12);
+  const fcR = Math.round((totalR / nM) * 12);
+  const fcE = Math.round((totalE / nM) * 12);
+  const fcP = Math.round((totalP / nM) * 12);
 
   function badge(fc, tgt) {
     const ratio = fc / tgt;
@@ -1409,14 +1407,14 @@ function renderForecast() {
   }
 
   const rows = [
-    { label: '👁 VIEWERS (Reach)',  tgt: ANN_TARGET, actual: totalR, fc: fcR },
-    { label: '👍 Engagement',       tgt: null,        actual: totalE, fc: fcE },
-    { label: '📝 โพสต์ DV',         tgt: null,        actual: totalP, fc: fcP },
+    { label: '👁 VIEWERS (Reach)',  sub: 'ยอดจากโพสต์ที่ Dr. Variety ผลิต · รวมรายโพสต์', tgt: ANN_TARGET, actual: totalR, fc: fcR },
+    { label: '👍 Engagement',       sub: 'ยอดจากโพสต์ที่ Dr. Variety ผลิต · รวมรายโพสต์', tgt: null,        actual: totalE, fc: fcE },
+    { label: '📝 โพสต์ DV',         sub: 'จำนวนโพสต์ที่ Dr. Variety ผลิตและโพสต์',         tgt: null,        actual: totalP, fc: fcP },
   ];
 
   tb.innerHTML = rows.map(r => `
     <tr>
-      <td style="font-weight:600">${r.label}</td>
+      <td style="font-weight:600;line-height:1.3">${r.label}<br><span style="font-size:10px;color:#94a3b8;font-weight:400">${r.sub}</span></td>
       <td style="text-align:right">${r.tgt ? fmtN(r.tgt) : '<span style="color:#94a3b8">—</span>'}</td>
       <td style="text-align:right">${fmtN(r.actual)}</td>
       <td style="text-align:right;font-weight:700;color:${r.tgt ? fcColor(r.fc,r.tgt) : '#334155'}">${fmtN(r.fc)}</td>
