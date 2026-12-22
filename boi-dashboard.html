@@ -708,6 +708,12 @@ tr:last-child td { border-bottom: none; }
           </div>
         </div>
 
+        <!-- Chart Reach FB -->
+        <div class="card" style="margin-bottom:12px">
+          <div class="ct-title">Reach รายเดือน · FB ทุกโพสต์บนเพจ</div>
+          <div class="ct-box"><canvas id="c-fb-reach"></canvas></div>
+        </div>
+
         <!-- ตารางโพสต์ -->
         <div class="card">
           <div class="f-title">รายโพสต์ · FB ทุกโพสต์บนเพจ</div>
@@ -850,13 +856,11 @@ let fbInsData = [];
 let selIdx    = 0;
 let curTab    = 0;
 let curSubTab = 0;
-let chartP1   = null, chartP2 = null, chartDV = null;
+let chartP1   = null, chartP2 = null, chartDV = null, chartFBReach = null;
 
 // ========== UTILS ==========
 function fmt(n) {
   if (!n || isNaN(n)) return '0';
-  if (n >= 1000000) return (n/1000000).toFixed(1).replace(/\.0$/,'') + 'M';
-  if (n >= 10000)   return Math.round(n/1000) + 'K';
   return Math.round(n).toLocaleString('th-TH');
 }
 function fmtN(n) {
@@ -2081,6 +2085,7 @@ function updateFBScorecard(rows) {
   set('fb-sv-likes',  rows.length ? fmt(totalL) : '—');
   set('fb-sv-cmt',    rows.length ? fmt(totalC) : '—');
   set('fb-sv-shares', rows.length ? fmt(totalS) : '—');
+  renderFBChart();
 }
 
 function filterFB() {
@@ -2212,6 +2217,36 @@ function renderDVChart() {
     options: {
       responsive: true, maintainAspectRatio: false,
       plugins: { legend:{display:false} },
+      scales: {
+        y: { beginAtZero:true, grid:{color:'#f1f5f9'}, ticks:{callback:v=>v>=1000?Math.round(v/1000)+'K':v, font:{size:10}} },
+        x: { grid:{display:false}, ticks:{font:{size:9}} }
+      }
+    }
+  });
+}
+
+function renderFBChart() {
+  const canvas = document.getElementById('c-fb-reach');
+  if (!canvas) return;
+  const vals = MONTHS.map((_,i) => {
+    const rows = fbInsData.filter(r => matchFBMonth(r, i));
+    return rows.reduce((s,r)=>s+r.viewers,0);
+  });
+  if (chartFBReach) chartFBReach.destroy();
+  chartFBReach = new Chart(canvas.getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: MONTHS.map((m,i) => [`เดือนที่ ${i+1}`, m.lbl]),
+      datasets: [{
+        data: vals,
+        backgroundColor: vals.map((v,i) => i===fbMonthFilter ? '#8b1a1a' : (v>0 ? '#fca5a5' : '#e2e8f0')),
+        borderRadius: 5, borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend:{display:false},
+        tooltip:{ callbacks:{ label: c=>' Reach: '+fmtN(c.parsed.y) } } },
       scales: {
         y: { beginAtZero:true, grid:{color:'#f1f5f9'}, ticks:{callback:v=>v>=1000?Math.round(v/1000)+'K':v, font:{size:10}} },
         x: { grid:{display:false}, ticks:{font:{size:9}} }
