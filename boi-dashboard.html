@@ -826,7 +826,7 @@ const INSIGHTS_TEXT = ``;
 const FILE_ID       = '1mLeYh2sUjNRhHZIGDSGHg9suoueTuX-j2zOIm6Et_9w';
 const ANN_TARGET    = 8700000;
 const MON_TARGET    = ANN_TARGET / 12;
-const CACHE_KEY     = 'boi_dash_v7';
+const CACHE_KEY     = 'boi_dash_v6';
 const FOLLOWER_BASELINE = 145057; // ยอด Follower วันเริ่มสัญญา 16 พ.ย. 2569
 const CACHE_TTL     = 5 * 60 * 1000; // 5 minutes
 
@@ -1375,22 +1375,25 @@ function updateP3() {
 // ========== FORECAST ==========
 function renderForecast() {
   const nM = MONTHS.map((_,i) => getMData(i)).filter(d => d.length > 0).length;
+  const nMpiCheck = pageInsData.filter(r => r.pageReach > 0 || r.pageEngage > 0).length;
   const tb = document.getElementById('forecast-tb');
   if (!tb) return;
-  if (nM === 0) {
+  if (nM === 0 && nMpiCheck === 0) {
     tb.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:12px">ยังไม่มีข้อมูล</td></tr>';
     return;
   }
 
-  const totalR = allData.reduce((s,r) => s + r.reach, 0);
-  const totalE = allData.reduce((s,r) => s + r.engagement, 0);
+  // Reach & Engagement — ดึงจาก PageInsights (ยอด Page จริง)
+  const totalR = pageInsData.reduce((s,r) => s + r.pageReach,  0);
+  const totalE = pageInsData.reduce((s,r) => s + r.pageEngage, 0);
   const totalP = allData.length;
   const latestPI = pageInsData.length > 0 ? pageInsData[pageInsData.length-1] : null;
   const followerGain = latestPI ? latestPI.follower - FOLLOWER_BASELINE : null;
 
-  const fcR = Math.round((totalR / nM) * 12);
-  const fcE = Math.round((totalE / nM) * 12);
-  const fcP = Math.round((totalP / nM) * 12);
+  const nMpi = pageInsData.filter(r => r.pageReach > 0 || r.pageEngage > 0).length || nM;
+  const fcR = Math.round((totalR / nMpi) * 12);
+  const fcE = Math.round((totalE / nMpi) * 12);
+  const fcP = Math.round((totalP / nM)   * 12);
 
   function badge(fc, tgt) {
     const ratio = fc / tgt;
