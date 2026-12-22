@@ -1093,9 +1093,9 @@ function renderP1() {
   const totalPE  = pageInsData.reduce((s,r)=>s+r.pageEngage, 0);
   const hasPI    = pageInsData.some(r => r.pageReach > 0 || r.pageEngage > 0);
   const piMonths = pageInsData.filter(r => r.pageReach > 0 || r.pageEngage > 0).length;
-  document.getElementById('p1-pr').textContent  = hasPI ? fmt(totalPR) : '—';
+  document.getElementById('p1-pr').textContent  = hasPI ? fmtN(totalPR) : '—';
   document.getElementById('p1-prm').textContent = hasPI ? `${piMonths} เดือน · จาก PageInsights` : 'กรอกข้อมูลใน Sheet "PageInsights"';
-  document.getElementById('p1-pe').textContent  = hasPI ? fmt(totalPE) : '—';
+  document.getElementById('p1-pe').textContent  = hasPI ? fmtN(totalPE) : '—';
   document.getElementById('p1-pem').textContent = hasPI ? `Page Engagement · จาก PageInsights` : 'กรอกข้อมูลใน Sheet "PageInsights"';
 
   // === Insight card P1 ===
@@ -2067,15 +2067,19 @@ function buildPillsFB() {
 }
 
 function updateFBScorecard(rows) {
-  const totalV = rows.reduce((s,r)=>s+r.viewers,   0);
-  const totalE = rows.reduce((s,r)=>s+r.engagement,0);
+  // Viewers & Engagement — ดึงจาก PageInsights (ยอด Page จริง)
+  const piTotalR = pageInsData.reduce((s,r)=>s+r.pageReach,  0);
+  const piTotalE = pageInsData.reduce((s,r)=>s+r.pageEngage, 0);
+  const hasPI    = pageInsData.some(r=>r.pageReach>0||r.pageEngage>0);
+  const piMonths = pageInsData.filter(r=>r.pageReach>0||r.pageEngage>0).length;
+  // Likes/Comments/Shares — ยังจาก FB Insights rows
   const totalL = rows.reduce((s,r)=>s+r.reactions, 0);
   const totalC = rows.reduce((s,r)=>s+r.comments,  0);
   const totalS = rows.reduce((s,r)=>s+r.shares,    0);
   const set = (id, v) => { const el=document.getElementById(id); if(el) el.textContent=v; };
-  set('fb-sv-viewers',  rows.length ? fmt(totalV) : '—');
-  set('fb-sv-viewers-m',rows.length ? `${rows.length} โพสต์` : 'ยังไม่มีข้อมูล');
-  set('fb-sv-eng',    rows.length ? fmt(totalE) : '—');
+  set('fb-sv-viewers',   hasPI ? fmtN(piTotalR) : '—');
+  set('fb-sv-viewers-m', hasPI ? `${piMonths} เดือน · จาก PageInsights` : 'กรอกข้อมูลใน Sheet "PageInsights"');
+  set('fb-sv-eng',    hasPI ? fmtN(piTotalE) : '—');
   set('fb-sv-likes',  rows.length ? fmt(totalL) : '—');
   set('fb-sv-cmt',    rows.length ? fmt(totalC) : '—');
   set('fb-sv-shares', rows.length ? fmt(totalS) : '—');
