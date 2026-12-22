@@ -431,7 +431,7 @@ tr:last-child td { border-bottom: none; }
       <div class="sc-group sc-group-page">
         <div class="sc-group-header">
           <span class="gh-badge">PAGE</span>
-          ยอดรวมทุกโพสต์บนเพจ · ดึงจาก Facebook Export
+          ยอดรวม Page · ดึงจาก PageInsights
         </div>
         <div class="sc2">
           <div class="sc">
@@ -678,7 +678,7 @@ tr:last-child td { border-bottom: none; }
         <div class="sc-group sc-group-page" style="margin-bottom:12px">
           <div class="sc-group-header">
             <span class="gh-badge">PAGE</span>
-            ยอดรวมทุกโพสต์บนเพจ · ดึงจาก Facebook Export
+            ยอดรวม Page · ดึงจาก PageInsights
           </div>
           <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:9px">
             <div class="sc">
@@ -1088,14 +1088,15 @@ function renderP1() {
   document.getElementById('p1-cnt').textContent  = allData.length;
   document.getElementById('p1-cntm').textContent = nM > 0 ? `ใน ${nM} เดือน` : 'ชิ้นงาน';
 
-  // Page totals — ดึงจาก FB Insights (CSV จาก Facebook)
-  const totalPR  = fbInsData.reduce((s,r)=>s+r.viewers,    0);
-  const totalPE  = fbInsData.reduce((s,r)=>s+r.engagement, 0);
-  const hasFBIns = fbInsData.length > 0;
-  document.getElementById('p1-pr').textContent  = hasFBIns ? fmt(totalPR) : '—';
-  document.getElementById('p1-prm').textContent = hasFBIns ? `${fbInsData.length} โพสต์ · จาก FB Export` : 'วาง CSV ใน Sheet "FB Insights"';
-  document.getElementById('p1-pe').textContent  = hasFBIns ? fmt(totalPE) : '—';
-  document.getElementById('p1-pem').textContent = hasFBIns ? `Reactions + Comments + Shares` : 'วาง CSV ใน Sheet "FB Insights"';
+  // Page totals — ดึงจาก PageInsights (ยอด Page จริง)
+  const totalPR  = pageInsData.reduce((s,r)=>s+r.pageReach,  0);
+  const totalPE  = pageInsData.reduce((s,r)=>s+r.pageEngage, 0);
+  const hasPI    = pageInsData.some(r => r.pageReach > 0 || r.pageEngage > 0);
+  const piMonths = pageInsData.filter(r => r.pageReach > 0 || r.pageEngage > 0).length;
+  document.getElementById('p1-pr').textContent  = hasPI ? fmt(totalPR) : '—';
+  document.getElementById('p1-prm').textContent = hasPI ? `${piMonths} เดือน · จาก PageInsights` : 'กรอกข้อมูลใน Sheet "PageInsights"';
+  document.getElementById('p1-pe').textContent  = hasPI ? fmt(totalPE) : '—';
+  document.getElementById('p1-pem').textContent = hasPI ? `Page Engagement · จาก PageInsights` : 'กรอกข้อมูลใน Sheet "PageInsights"';
 
   // === Insight card P1 ===
   const insEl = document.getElementById('p1-insight');
